@@ -1,5 +1,5 @@
 /* HoodBoard PWA Service Worker — App Shell Offline Support */
-const CACHE_NAME = 'hoodboard-shell-v10';
+const CACHE_NAME = 'hoodboard-shell-v11';
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,9 +35,23 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .catch(() => {})
+      .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
+      .then((clients) => {
+        if (!clients || clients.length === 0) {
+          return self.skipWaiting();
+        }
+      })
+      .catch(() => {})
   );
-  self.skipWaiting();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -55,6 +69,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
+    if (url.pathname.endsWith('/version.json') || url.pathname === '/version.json') {
+      return;
+    }
     const cleanUrl = new URL(req.url);
     cleanUrl.searchParams.delete('v');
     const cacheKey = cleanUrl.toString();

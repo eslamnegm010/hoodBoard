@@ -1,0 +1,7 @@
+{
+  "version": "1.11.0",
+  "build": 11,
+  "updatedAt": "2026-12-13",
+  "notesAr": "نظام تنبيهات التحديث المباشر داخل التطبيق مع زر فحص التحديثات",
+  "notesEn": "In-app live update notifications and manual update checker"
+}

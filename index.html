@@ -113,10 +113,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=10" />
-  <link rel="stylesheet" href="css/layout.css?v=10" />
-  <link rel="stylesheet" href="css/controls.css?v=10" />
-  <link rel="stylesheet" href="css/modals.css?v=10" />
+  <link rel="stylesheet" href="css/tokens.css?v=11" />
+  <link rel="stylesheet" href="css/layout.css?v=11" />
+  <link rel="stylesheet" href="css/controls.css?v=11" />
+  <link rel="stylesheet" href="css/modals.css?v=11" />
 
   <!-- Vendor Libraries -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
@@ -125,24 +125,24 @@
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
 
   <!-- HoodBoard Core -->
-  <script defer src="js/core/namespace.js?v=10"></script>
-  <script defer src="js/core/i18n.js?v=10"></script>
-  <script defer src="js/core/storage.js?v=10"></script>
-  <script defer src="js/core/history.js?v=10"></script>
-  <script defer src="js/core/pwa.js?v=10"></script>
+  <script defer src="js/core/namespace.js?v=11"></script>
+  <script defer src="js/core/i18n.js?v=11"></script>
+  <script defer src="js/core/storage.js?v=11"></script>
+  <script defer src="js/core/history.js?v=11"></script>
+  <script defer src="js/core/pwa.js?v=11"></script>
 
   <!-- HoodBoard Studio Engine -->
-  <script defer src="js/studio/overlays.js?v=10"></script>
-  <script defer src="js/studio/canvas-tools.js?v=10"></script>
-  <script defer src="js/studio/canvas-core.js?v=10"></script>
+  <script defer src="js/studio/overlays.js?v=11"></script>
+  <script defer src="js/studio/canvas-tools.js?v=11"></script>
+  <script defer src="js/studio/canvas-core.js?v=11"></script>
 
   <!-- HoodBoard Features & Entrypoint -->
-  <script defer src="js/features/timeline.js?v=10"></script>
-  <script defer src="js/features/pdf-import.js?v=10"></script>
-  <script defer src="js/features/slides.js?v=10"></script>
-  <script defer src="js/features/exporter.js?v=10"></script>
-  <script defer src="js/features/projects.js?v=10"></script>
-  <script defer src="js/app.js?v=10"></script>
+  <script defer src="js/features/timeline.js?v=11"></script>
+  <script defer src="js/features/pdf-import.js?v=11"></script>
+  <script defer src="js/features/slides.js?v=11"></script>
+  <script defer src="js/features/exporter.js?v=11"></script>
+  <script defer src="js/features/projects.js?v=11"></script>
+  <script defer src="js/app.js?v=11"></script>
 </head>
 <body>
 <!-- Branded Launch Splash Screen -->
@@ -271,6 +271,7 @@
 
     <button id="btn-open-settings" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.settings" data-tooltip-pos="bottom" aria-label="Display & Settings">
       <i data-lucide="settings-2"></i>
+      <span class="settings-update-dot" aria-hidden="true"></span>
     </button>
 
     <button id="btn-toggle-inspector" class="hb-icon-btn active" type="button" data-tooltip-key="tooltip.toggleInspector" data-tooltip-pos="bottom" data-tooltip-align="end" aria-label="Toggle Inspector">
@@ -317,6 +318,11 @@
     <!-- Empty State -->
     <div id="empty-state">
       <div id="dropzone-card">
+        <button id="home-update-pill" class="home-update-pill hidden" type="button">
+          <span class="update-pulse-dot" aria-hidden="true"></span>
+          <i data-lucide="sparkles"></i>
+          <span id="home-update-pill-text" data-i18n="update.homeBadge">تحديث جديد متاح — اضغط للتحديث الآن</span>
+        </button>
         <div class="empty-icon-badge empty-brand-badge">
           <img class="empty-brand-logo" src="assets/logo.png" alt="HoodBoard" width="68" height="68" />
         </div>
@@ -1061,6 +1067,20 @@
           </button>
         </div>
       </div>
+
+      <div class="settings-section">
+        <span class="settings-label" data-i18n="settings.updatesLabel">التحديثات والإصدار</span>
+        <div class="settings-update-row">
+          <div class="settings-version-meta">
+            <span class="settings-version-label" data-i18n="update.versionLabel">الإصدار الحالي</span>
+            <span id="settings-app-version" class="settings-version-badge" dir="ltr">v1.11.0</span>
+          </div>
+          <button id="settings-btn-check-update" class="hb-btn settings-check-update-btn" type="button">
+            <i data-lucide="refresh-cw"></i>
+            <span id="settings-check-update-label" data-i18n="update.checkBtn">التحقق من التحديثات</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1078,6 +1098,26 @@
 <!-- Interactive Lesson Workspace Stage -->
 <div id="lesson-stage" class="hidden" aria-hidden="true">
   <iframe id="lesson-iframe" title="HoodBoard Interactive Lesson" allow="microphone"></iframe>
+</div>
+
+<!-- In-App PWA Update Notification Banner -->
+<div id="pwa-update-banner" class="hidden" role="status" aria-live="polite" aria-hidden="true">
+  <div class="pwa-update-content">
+    <span class="update-pulse-dot" aria-hidden="true"></span>
+    <div class="pwa-update-copy">
+      <strong id="pwa-update-title" data-i18n="update.available">يتوفر تحديث جديد لتطبيق HoodBoard</strong>
+      <span id="pwa-update-note" class="pwa-update-note hidden"></span>
+    </div>
+  </div>
+  <div class="pwa-update-actions">
+    <button id="btn-pwa-apply-update" class="hb-btn hb-btn-primary pwa-update-apply-btn" type="button">
+      <i data-lucide="refresh-cw"></i>
+      <span id="btn-pwa-apply-label" data-i18n="update.action">تحديث الآن</span>
+    </button>
+    <button id="btn-pwa-dismiss-update" class="hb-icon-btn pwa-update-dismiss-btn" type="button" aria-label="Dismiss update notification">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
 </div>
 
 <!-- Toast Container -->

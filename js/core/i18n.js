@@ -319,7 +319,19 @@
       'settings.darkTheme': 'داكن',
       'settings.lightTheme': 'فاتح',
       'settings.languageLabel': 'اللغة',
-      'settings.quickActionsLabel': 'إجراءات سريعة'
+      'settings.quickActionsLabel': 'إجراءات سريعة',
+      'settings.updatesLabel': 'التحديثات والإصدار',
+      'update.available': 'يتوفر تحديث جديد لتطبيق HoodBoard',
+      'update.availableVersion': 'يتوفر تحديث جديد (الإصدار {version})',
+      'update.homeBadge': 'تحديث جديد متاح — اضغط للتحديث الآن',
+      'update.action': 'تحديث الآن',
+      'update.applying': 'جاري التحديث...',
+      'update.dismiss': 'لاحقاً',
+      'update.checkBtn': 'التحقق من التحديثات',
+      'update.checking': 'جاري التحقق...',
+      'update.upToDate': 'أنت تستخدم أحدث إصدار (v{version})',
+      'update.offline': 'لا يوجد اتصال بالإنترنت للتحقق من التحديثات',
+      'update.versionLabel': 'الإصدار الحالي'
     },
     en: {
       'app.brand': 'HoodBoard',
@@ -637,7 +649,19 @@
       'settings.darkTheme': 'Dark',
       'settings.lightTheme': 'Light',
       'settings.languageLabel': 'Language',
-      'settings.quickActionsLabel': 'Quick Actions'
+      'settings.quickActionsLabel': 'Quick Actions',
+      'settings.updatesLabel': 'Updates & Version',
+      'update.available': 'A new update for HoodBoard is ready',
+      'update.availableVersion': 'Update ready (v{version})',
+      'update.homeBadge': 'New update available — Tap to update now',
+      'update.action': 'Update Now',
+      'update.applying': 'Updating...',
+      'update.dismiss': 'Later',
+      'update.checkBtn': 'Check for Updates',
+      'update.checking': 'Checking...',
+      'update.upToDate': 'You are on the latest version (v{version})',
+      'update.offline': 'No internet connection to check for updates',
+      'update.versionLabel': 'Current Version'
     }
   };
 
