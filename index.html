@@ -15,6 +15,98 @@
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 
+  <!-- Critical Inline Splash Screen Styles (Zero Flash on First Paint) -->
+  <style>
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background-color: #0E1015;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.42s;
+    }
+    html[data-theme="light"] #app-splash {
+      background-color: #F6F5F2;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
+    }
+    #app-splash.is-ready {
+      opacity: 0;
+      transform: scale(1.025);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-icon-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 36px rgba(212, 175, 55, 0.16);
+      animation: hb-splash-float 2.2s ease-in-out infinite;
+    }
+    .splash-icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .splash-title {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #F3F4F6;
+      margin: 0;
+    }
+    html[data-theme="light"] .splash-title {
+      color: #111827;
+    }
+    .splash-tagline {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #9CA3AF;
+      margin: -12px 0 0 0;
+    }
+    html[data-theme="light"] .splash-tagline {
+      color: #6B7280;
+    }
+    .splash-loader-track {
+      width: 148px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+    html[data-theme="light"] .splash-loader-track {
+      background: rgba(15, 23, 42, 0.1);
+    }
+    .splash-loader-bar {
+      position: absolute;
+      inset-block: 0;
+      left: -45%;
+      width: 45%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #D4AF37, #3B82F6);
+      animation: hb-splash-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes hb-splash-sweep {
+      0% { left: -45%; }
+      100% { left: 105%; }
+    }
+    @keyframes hb-splash-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+  </style>
+
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,6 +144,18 @@
   <script defer src="js/app.js"></script>
 </head>
 <body>
+<!-- Branded Launch Splash Screen -->
+<div id="app-splash" role="status" aria-live="polite" aria-label="Loading HoodBoard">
+  <div class="splash-icon-wrap">
+    <img src="assets/logo.png" alt="HoodBoard" width="88" height="88" />
+  </div>
+  <p class="splash-title" dir="ltr">HoodBoard</p>
+  <p class="splash-tagline" data-i18n="splash.loading">Executive Presentation Studio</p>
+  <div class="splash-loader-track" aria-hidden="true">
+    <div class="splash-loader-bar"></div>
+  </div>
+</div>
+
 <!-- Top Studio Header (52px) -->
 <header id="app-header">
   <div class="header-cluster">

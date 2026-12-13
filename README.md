@@ -2,7 +2,7 @@
 
 **Executive Bilingual (Arabic & English) Visual Presentation & Time-Travel Annotation Studio** — built with clean vanilla HTML, CSS, and JavaScript, optimized for both desktop and tablet (iPad / Android) touch & stylus workflows.
 
-Live App: **https://eslamnegm010.github.io/hoodBoard/**
+Live App: **https://eslamnegm.is-a.dev/hoodBoard/**
 
 ## Key Features
 - **Time-Travel Explanation Replay:** Every annotation is tracked sequentially (`Step 1, 2, 3...`) with an interactive scrubber, animated step-by-step playback (`0.5x` – `3x` live speed control), and a non-destructive Steps/Layers Inspector (select, show/hide, reorder, delete).

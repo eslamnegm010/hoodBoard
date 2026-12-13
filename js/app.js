@@ -2,6 +2,29 @@
 (function (HB) {
   'use strict';
 
+  const SPLASH_MIN_MS = 480;
+  const SPLASH_MAX_MS = 2600;
+  const bootStartTs = performance.now ? performance.now() : Date.now();
+  let splashDismissed = false;
+
+  function dismissSplash() {
+    if (splashDismissed) return;
+    splashDismissed = true;
+    const splash = document.getElementById('app-splash');
+    if (!splash) return;
+    const elapsed = (performance.now ? performance.now() : Date.now()) - bootStartTs;
+    const wait = Math.max(0, SPLASH_MIN_MS - elapsed);
+    setTimeout(() => {
+      splash.classList.add('is-ready');
+      setTimeout(() => {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 480);
+    }, wait);
+  }
+
+  // Safety fallback so slow CDNs never block app entry
+  setTimeout(dismissSplash, SPLASH_MAX_MS);
+
   async function bootstrapApp() {
     let saved = null;
     try {
@@ -81,6 +104,7 @@
     if (HB.ui && typeof HB.ui.refreshIcons === 'function') {
       HB.ui.refreshIcons();
     }
+    dismissSplash();
   }
 
   if (document.readyState === 'loading') {

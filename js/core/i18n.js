@@ -6,6 +6,7 @@
     ar: {
       'app.brand': 'HoodBoard',
       'app.documentTitle': 'HoodBoard',
+      'splash.loading': 'جاري تجهيز الاستوديو...',
       'save.saved': 'محفوظ',
       'save.saving': 'جاري الحفظ...',
       'save.error': 'خطأ في الحفظ',
@@ -281,6 +282,7 @@
     en: {
       'app.brand': 'HoodBoard',
       'app.documentTitle': 'HoodBoard',
+      'splash.loading': 'Preparing Studio...',
       'save.saved': 'Saved',
       'save.saving': 'Saving...',
       'save.error': 'Save Error',
