@@ -298,7 +298,14 @@
       'projects.duplicatedToast': 'تم إنشاء نسخة من المشروع',
       'projects.deletedToast': 'تم حذف المشروع',
       'projects.confirmDeleteTitle': 'حذف المشروع',
-      'projects.confirmDeleteMsg': 'هل تريد حذف المشروع "{name}" نهائياً مع كافة شرائحه وشروحاته؟'
+      'projects.confirmDeleteMsg': 'هل تريد حذف المشروع "{name}" نهائياً مع كافة شرائحه وشروحاته؟',
+      'projects.readyLessonsBtn': 'مناهج تفاعلية جاهزة',
+      'projects.featuredLessons': 'مناهج تفاعلية جاهزة',
+      'projects.myProjects': 'مشاريعي المحفوظة',
+      'projects.interactiveBadge': 'مشروع تفاعلي',
+      'projects.openLessonBtn': 'فتح الدرس التفاعلي',
+      'projects.lessonMeta': '{sections} أقسام · {cards} بطاقة',
+      'projects.lessonTags': 'شرائح · تكبير · سبورة · اختبار · صوت'
     },
     en: {
       'app.brand': 'HoodBoard',
@@ -595,7 +602,14 @@
       'projects.duplicatedToast': 'Project duplicated',
       'projects.deletedToast': 'Project deleted',
       'projects.confirmDeleteTitle': 'Delete Project',
-      'projects.confirmDeleteMsg': 'Permanently delete "{name}" along with all its slides and annotations?'
+      'projects.confirmDeleteMsg': 'Permanently delete "{name}" along with all its slides and annotations?',
+      'projects.readyLessonsBtn': 'Interactive Lessons',
+      'projects.featuredLessons': 'Ready-Made Interactive Lessons',
+      'projects.myProjects': 'My Saved Projects',
+      'projects.interactiveBadge': 'Interactive',
+      'projects.openLessonBtn': 'Open Interactive Lesson',
+      'projects.lessonMeta': '{sections} sections · {cards} cards',
+      'projects.lessonTags': 'Slides · Zoom · Board · Quiz · Audio'
     }
   };
 

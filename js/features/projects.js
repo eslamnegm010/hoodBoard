@@ -5,6 +5,32 @@
   let _initialized = false;
   let _renamingProjectId = null;
   let _renderGen = 0;
+  let _lessonLoadHandler = null;
+
+  const READY_LESSONS = [
+    {
+      id: 'lesson-harakat',
+      url: 'lessons/harakat.html',
+      titleAr: 'الحروف والحركات',
+      titleEn: 'Arabic Letters & Harakat',
+      descAr: 'الفتحة · الكسرة · الضمة · خطوة أكبر · المقارنة بين الحركات الثلاث',
+      descEn: 'Fatha · Kasra · Damma · Progressive Chains · Comparison',
+      sections: 5,
+      cards: 280,
+      accent: 'gold'
+    },
+    {
+      id: 'lesson-madoud',
+      url: 'lessons/madoud.html',
+      titleAr: 'المدود',
+      titleEn: 'Arabic Madd (Long Vowels)',
+      descAr: 'المد بالألف · المد بالواو · المد بالياء · متشابهات ومقارنات وجمل المصحف',
+      descEn: 'Madd Alif · Madd Waw · Madd Ya · Comparisons & Quranic Drills',
+      sections: 18,
+      cards: 540,
+      accent: 'cobalt'
+    }
+  ];
 
   function $(id) {
     return document.getElementById(id);
@@ -430,6 +456,190 @@
     refreshIcons();
   }
 
+  function renderFeaturedLessons() {
+    const section = $('featured-lessons-section');
+    const grid = $('featured-lessons-grid');
+    if (!grid) return;
+
+    const lang = HB.state && HB.state.lang === 'en' ? 'en' : 'ar';
+    const searchInput = $('input-project-search');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+    const filtered = READY_LESSONS.filter(function (lesson) {
+      if (!query) return true;
+      const haystack = [
+        lesson.titleAr,
+        lesson.titleEn,
+        lesson.descAr,
+        lesson.descEn
+      ].join(' ').toLowerCase();
+      return haystack.indexOf(query) !== -1;
+    });
+
+    grid.innerHTML = '';
+
+    if (section) {
+      section.classList.toggle('hidden', filtered.length === 0);
+    }
+
+    if (filtered.length === 0) return;
+
+    const tags = t('projects.lessonTags')
+      .split('·')
+      .map(function (part) { return part.trim(); })
+      .filter(Boolean);
+
+    filtered.forEach(function (lesson) {
+      const title = lang === 'en' ? lesson.titleEn : lesson.titleAr;
+      const desc = lang === 'en' ? lesson.descEn : lesson.descAr;
+
+      const card = document.createElement('article');
+      card.className = 'lesson-featured-card';
+      card.dataset.lessonId = lesson.id;
+      card.dataset.accent = lesson.accent || 'gold';
+
+      const banner = document.createElement('div');
+      banner.className = 'lesson-featured-banner';
+
+      const badge = document.createElement('span');
+      badge.className = 'lesson-featured-badge';
+      badge.innerHTML = '<i data-lucide="sparkles"></i>';
+      const badgeText = document.createElement('span');
+      badgeText.textContent = t('projects.interactiveBadge');
+      badge.appendChild(badgeText);
+
+      const metaPill = document.createElement('span');
+      metaPill.className = 'lesson-featured-meta-pill';
+      metaPill.textContent = t('projects.lessonMeta', {
+        sections: lesson.sections,
+        cards: lesson.cards
+      });
+
+      banner.append(badge, metaPill);
+
+      const body = document.createElement('div');
+      body.className = 'lesson-featured-body';
+
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'lesson-featured-title';
+      titleEl.textContent = title;
+
+      const descEl = document.createElement('p');
+      descEl.className = 'lesson-featured-desc';
+      descEl.textContent = desc;
+
+      const tagsRow = document.createElement('div');
+      tagsRow.className = 'lesson-featured-tags';
+      tags.forEach(function (tagLabel) {
+        const tag = document.createElement('span');
+        tag.className = 'lesson-feature-tag';
+        tag.textContent = tagLabel;
+        tagsRow.appendChild(tag);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'lesson-featured-footer';
+
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'hb-btn hb-btn-primary lesson-featured-open-btn';
+      openBtn.innerHTML = '<i data-lucide="play"></i>';
+      const openLabel = document.createElement('span');
+      openLabel.textContent = t('projects.openLessonBtn');
+      openBtn.appendChild(openLabel);
+
+      openBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openLesson(lesson);
+      });
+
+      footer.appendChild(openBtn);
+      body.append(titleEl, descEl, tagsRow, footer);
+      card.append(banner, body);
+
+      card.addEventListener('click', function () {
+        openLesson(lesson);
+      });
+
+      grid.appendChild(card);
+    });
+
+    refreshIcons();
+  }
+
+  function postThemeToLessonIframe(iframe) {
+    if (!iframe || !iframe.contentWindow) return;
+    const theme = HB.state && HB.state.theme === 'light' ? 'light' : 'dark';
+    try {
+      iframe.contentWindow.postMessage({ type: 'hb:set-theme', theme: theme }, '*');
+    } catch (err) {
+      console.warn('[HB.projects] Failed to post theme to lesson iframe:', err);
+    }
+  }
+
+  async function openLesson(lesson) {
+    const target = typeof lesson === 'string'
+      ? READY_LESSONS.find(function (item) { return item.id === lesson; })
+      : lesson;
+    if (!target || !target.url) return;
+
+    closeModal();
+
+    if (HB.timeline && typeof HB.timeline.stopReplayAndRestore === 'function') {
+      HB.timeline.stopReplayAndRestore();
+    }
+    if (HB.canvas && typeof HB.canvas.persistActiveSlide === 'function') {
+      HB.canvas.persistActiveSlide();
+    }
+    if (HB.storage && typeof HB.storage.saveWorkspace === 'function') {
+      try {
+        await HB.storage.saveWorkspace();
+      } catch (err) {
+        console.warn('[HB.projects] Pre-lesson saveWorkspace failed:', err);
+      }
+    }
+
+    const stage = $('lesson-stage');
+    const iframe = $('lesson-iframe');
+    if (!stage || !iframe) return;
+
+    if (_lessonLoadHandler) {
+      iframe.removeEventListener('load', _lessonLoadHandler);
+      _lessonLoadHandler = null;
+    }
+
+    _lessonLoadHandler = function () {
+      postThemeToLessonIframe(iframe);
+    };
+    iframe.addEventListener('load', _lessonLoadHandler, { once: true });
+
+    iframe.src = target.url;
+    stage.classList.remove('hidden');
+    stage.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLesson() {
+    const stage = $('lesson-stage');
+    const iframe = $('lesson-iframe');
+
+    if (iframe) {
+      if (_lessonLoadHandler) {
+        iframe.removeEventListener('load', _lessonLoadHandler);
+        _lessonLoadHandler = null;
+      }
+      iframe.src = 'about:blank';
+    }
+
+    if (stage) {
+      stage.classList.add('hidden');
+      stage.setAttribute('aria-hidden', 'true');
+    }
+
+    if (HB.bus && typeof HB.bus.emit === 'function') {
+      HB.bus.emit('view:changed');
+    }
+  }
+
   async function openModal() {
     const modal = $('modal-projects');
     if (!modal) return;
@@ -452,6 +662,10 @@
 
     modal.classList.remove('hidden');
     modal.setAttribute('aria-hidden', 'false');
+    const modalBody = modal.querySelector('.modal-body');
+    if (modalBody) modalBody.scrollTop = 0;
+
+    renderFeaturedLessons();
     await renderProjectsGrid();
   }
 
@@ -479,6 +693,13 @@
     const btnOpenEmpty = $('btn-open-projects-empty');
     if (btnOpenEmpty) {
       btnOpenEmpty.addEventListener('click', function () {
+        openModal();
+      });
+    }
+
+    const btnOpenLessonsEmpty = $('btn-open-lessons-empty');
+    if (btnOpenLessonsEmpty) {
+      btnOpenLessonsEmpty.addEventListener('click', function () {
         openModal();
       });
     }
@@ -526,10 +747,17 @@
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         if (isOpen()) {
+          renderFeaturedLessons();
           renderProjectsGrid();
         }
       });
     }
+
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'hb:close-lesson') {
+        closeLesson();
+      }
+    });
 
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || !isOpen()) return;
@@ -549,7 +777,15 @@
       HB.bus.on('lang:changed', function () {
         syncHeaderAndEmptyBtn();
         if (isOpen()) {
+          renderFeaturedLessons();
           renderProjectsGrid();
+        }
+      });
+      HB.bus.on('theme:changed', function () {
+        const stage = $('lesson-stage');
+        const iframe = $('lesson-iframe');
+        if (stage && !stage.classList.contains('hidden') && iframe) {
+          postThemeToLessonIframe(iframe);
         }
       });
     }
@@ -561,6 +797,9 @@
     init: init,
     openModal: openModal,
     closeModal: closeModal,
+    openLesson: openLesson,
+    closeLesson: closeLesson,
+    renderFeaturedLessons: renderFeaturedLessons,
     renderProjectsGrid: renderProjectsGrid,
     syncHeaderAndEmptyBtn: syncHeaderAndEmptyBtn
   };

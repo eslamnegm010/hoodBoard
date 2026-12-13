@@ -1,5 +1,5 @@
 /* HoodBoard PWA Service Worker — App Shell Offline Support */
-const CACHE_NAME = 'hoodboard-shell-v7';
+const CACHE_NAME = 'hoodboard-shell-v8';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,7 +25,12 @@ const APP_SHELL = [
   './js/features/slides.js',
   './js/features/projects.js',
   './js/features/exporter.js',
-  './js/app.js'
+  './js/app.js',
+  './lessons/curriculum-base.css',
+  './lessons/interactive-studio.css',
+  './lessons/interactive-studio.js',
+  './lessons/harakat.html',
+  './lessons/madoud.html'
 ];
 
 self.addEventListener('install', (event) => {

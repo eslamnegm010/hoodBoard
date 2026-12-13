@@ -311,6 +311,10 @@
             <i data-lucide="sparkles"></i>
             <span data-i18n="empty.demoBtn">تحميل عرض تجريبي تنفيذي</span>
           </button>
+          <button id="btn-open-lessons-empty" class="hb-btn hb-btn-lessons" type="button">
+            <i data-lucide="book-open"></i>
+            <span data-i18n="projects.readyLessonsBtn">مناهج تفاعلية جاهزة</span>
+          </button>
           <button id="btn-open-projects-empty" class="hb-btn hidden" type="button">
             <i data-lucide="folder-kanban"></i>
             <span data-i18n="projects.openLibrary">مشاريعي المحفوظة</span>
@@ -829,6 +833,17 @@
       </div>
     </div>
     <div class="modal-body">
+      <div id="featured-lessons-section" class="featured-lessons-section">
+        <div class="projects-section-heading">
+          <i data-lucide="book-open-check"></i>
+          <span data-i18n="projects.featuredLessons">مناهج تفاعلية جاهزة</span>
+        </div>
+        <div id="featured-lessons-grid" class="featured-lessons-grid"></div>
+      </div>
+      <div class="projects-section-heading">
+        <i data-lucide="folder-kanban"></i>
+        <span data-i18n="projects.myProjects">مشاريعي المحفوظة</span>
+      </div>
       <div id="projects-grid"></div>
     </div>
   </div>
@@ -952,6 +967,11 @@
       <div id="export-progress-bar"></div>
     </div>
   </div>
+</div>
+
+<!-- Interactive Lesson Workspace Stage -->
+<div id="lesson-stage" class="hidden" aria-hidden="true">
+  <iframe id="lesson-iframe" title="HoodBoard Interactive Lesson" allow="microphone"></iframe>
 </div>
 
 <!-- Toast Container -->
