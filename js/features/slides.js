@@ -1298,6 +1298,15 @@
           if (cancelBtn) cancelBtn.click();
           return;
         }
+        const modalProjects = $('modal-projects');
+        if (isModalOpen(modalProjects)) {
+          if (HB.projects && typeof HB.projects.closeModal === 'function') {
+            HB.projects.closeModal();
+          } else {
+            closeModal(modalProjects);
+          }
+          return;
+        }
         const modalSnaps = $('modal-snapshots');
         if (isModalOpen(modalSnaps)) {
           closeModal(modalSnaps);
@@ -1518,6 +1527,12 @@
       }
 
       HB.state.slides = (HB.state.slides || []).concat(added);
+
+      const firstFileName = files[0] && files[0].name ? files[0].name : '';
+      if (firstFileName && HB.storage && typeof HB.storage.maybeAutoNameActiveProject === 'function') {
+        HB.storage.maybeAutoNameActiveProject(firstFileName);
+      }
+
       updateStageVisibility();
 
       if (wasEmpty) {

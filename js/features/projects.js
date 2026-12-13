@@ -1,0 +1,579 @@
+/* ===== projects.js ===== */
+(function (HB) {
+  'use strict';
+
+  let _initialized = false;
+  let _renamingProjectId = null;
+  let _renderGen = 0;
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function t(key, vars) {
+    if (HB.i18n && typeof HB.i18n.t === 'function') {
+      return HB.i18n.t(key, vars);
+    }
+    return key;
+  }
+
+  function toast(message, type) {
+    if (HB.ui && typeof HB.ui.toast === 'function') {
+      HB.ui.toast(message, type || 'info');
+    }
+  }
+
+  function refreshIcons() {
+    if (HB.ui && typeof HB.ui.refreshIcons === 'function') {
+      HB.ui.refreshIcons();
+    }
+  }
+
+  function isOpen() {
+    const modal = $('modal-projects');
+    return Boolean(modal && !modal.classList.contains('hidden') && modal.getAttribute('aria-hidden') !== 'true');
+  }
+
+  function syncWorkspaceAfterProjectSwitch() {
+    if (!HB.slides) return;
+    if (typeof HB.slides.updateStageVisibility === 'function') {
+      HB.slides.updateStageVisibility();
+    }
+    if (typeof HB.slides.renderFilmstrip === 'function') {
+      HB.slides.renderFilmstrip();
+    }
+    if (typeof HB.slides.updateSlideCounters === 'function') {
+      HB.slides.updateSlideCounters();
+    }
+    if (HB.state && HB.state.viewMode === 'board' && typeof HB.slides.renderBoardMode === 'function') {
+      HB.slides.renderBoardMode();
+    }
+  }
+
+  async function syncHeaderAndEmptyBtn() {
+    const nameEl = $('active-project-name');
+    const switcherBtn = $('btn-open-projects');
+    const rawName = HB.state && typeof HB.state.activeProjectName === 'string'
+      ? HB.state.activeProjectName.trim()
+      : '';
+    const displayName = rawName || t('projects.untitled');
+
+    if (nameEl) {
+      nameEl.textContent = displayName;
+      nameEl.title = displayName;
+    }
+    if (switcherBtn) {
+      switcherBtn.setAttribute('aria-label', displayName);
+    }
+
+    const emptyBtn = $('btn-open-projects-empty');
+    if (!emptyBtn) return;
+
+    if (!HB.storage || typeof HB.storage.listProjects !== 'function') {
+      emptyBtn.classList.add('hidden');
+      return;
+    }
+
+    try {
+      const projects = await HB.storage.listProjects();
+      const hasSaved = Array.isArray(projects) && projects.length > 0;
+      emptyBtn.classList.toggle('hidden', !hasSaved);
+    } catch (err) {
+      console.warn('[HB.projects] Failed to check saved projects:', err);
+      emptyBtn.classList.add('hidden');
+    }
+  }
+
+  function resolveCoverUrl(proj) {
+    if (!proj || typeof proj !== 'object') return '';
+    if (typeof proj.coverDataUrl === 'string' && proj.coverDataUrl) return proj.coverDataUrl;
+    if (typeof proj.thumbnailDataUrl === 'string' && proj.thumbnailDataUrl) return proj.thumbnailDataUrl;
+    if (typeof proj.cover === 'string' && proj.cover) return proj.cover;
+    if (Array.isArray(proj.slides) && proj.slides[0] && typeof proj.slides[0].imageDataUrl === 'string') {
+      return proj.slides[0].imageDataUrl;
+    }
+    return '';
+  }
+
+  function resolveSlideCount(proj) {
+    if (typeof proj.slideCount === 'number') return proj.slideCount;
+    if (Array.isArray(proj.slides)) return proj.slides.length;
+    return 0;
+  }
+
+  function resolveStepCount(proj) {
+    if (typeof proj.stepCount === 'number') return proj.stepCount;
+    if (Array.isArray(proj.slides)) {
+      return proj.slides.reduce(function (sum, slide) {
+        return sum + (slide && Array.isArray(slide.steps) ? slide.steps.length : 0);
+      }, 0);
+    }
+    return 0;
+  }
+
+  async function handleOpenProject(proj) {
+    if (!proj || !proj.id) return;
+    if (!HB.storage || typeof HB.storage.openProject !== 'function') return;
+
+    if (HB.timeline && typeof HB.timeline.stopReplayAndRestore === 'function') {
+      HB.timeline.stopReplayAndRestore();
+    }
+    if (HB.canvas && typeof HB.canvas.persistActiveSlide === 'function') {
+      HB.canvas.persistActiveSlide();
+    }
+
+    await HB.storage.openProject(proj.id);
+    closeModal();
+    syncWorkspaceAfterProjectSwitch();
+    await syncHeaderAndEmptyBtn();
+
+    const openedName = (HB.state && HB.state.activeProjectName) || proj.name || t('projects.untitled');
+    toast(t('projects.openedToast', { name: openedName }), 'success');
+  }
+
+  function buildProjectCard(proj, dtf) {
+    const isActive = Boolean(HB.state && HB.state.activeProjectId && proj.id === HB.state.activeProjectId);
+    const untitled = t('projects.untitled');
+    const displayName = (proj.name && String(proj.name).trim()) || untitled;
+    const isRenaming = _renamingProjectId === proj.id;
+
+    const card = document.createElement('article');
+    card.className = 'project-card' + (isActive ? ' is-active' : '');
+    card.dataset.projectId = String(proj.id);
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'project-thumb-wrap';
+
+    const coverUrl = resolveCoverUrl(proj);
+    if (coverUrl) {
+      const img = document.createElement('img');
+      img.className = 'project-thumb';
+      img.src = coverUrl;
+      img.alt = displayName;
+      img.loading = 'lazy';
+      thumbWrap.appendChild(img);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'project-thumb-placeholder';
+      const logoImg = document.createElement('img');
+      logoImg.src = 'assets/logo.png';
+      logoImg.alt = 'HoodBoard';
+      logoImg.width = 44;
+      logoImg.height = 44;
+      placeholder.appendChild(logoImg);
+      thumbWrap.appendChild(placeholder);
+    }
+
+    if (isActive) {
+      const activeBadge = document.createElement('span');
+      activeBadge.className = 'project-active-badge';
+      activeBadge.innerHTML = '<i data-lucide="check"></i>';
+      const badgeLabel = document.createElement('span');
+      badgeLabel.textContent = t('projects.activeBadge');
+      activeBadge.appendChild(badgeLabel);
+      thumbWrap.appendChild(activeBadge);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'project-card-body';
+
+    if (isRenaming) {
+      const renameRow = document.createElement('div');
+      renameRow.className = 'project-rename-row';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'project-rename-input';
+      input.value = proj.name || '';
+      input.setAttribute('aria-label', t('projects.rename'));
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'project-btn project-rename-save';
+      saveBtn.title = t('confirm.ok');
+      saveBtn.innerHTML = '<i data-lucide="check"></i>';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'project-btn project-rename-cancel';
+      cancelBtn.title = t('confirm.cancel');
+      cancelBtn.innerHTML = '<i data-lucide="x"></i>';
+
+      const commitRename = async function () {
+        const nextName = input.value.trim();
+        _renamingProjectId = null;
+        if (nextName && nextName !== (proj.name || '').trim()) {
+          if (HB.storage && typeof HB.storage.renameProject === 'function') {
+            await HB.storage.renameProject(proj.id, nextName);
+            toast(t('projects.renamedToast'), 'success');
+          }
+        }
+        await syncHeaderAndEmptyBtn();
+        await renderProjectsGrid();
+      };
+
+      const cancelRename = function () {
+        _renamingProjectId = null;
+        renderProjectsGrid();
+      };
+
+      renameRow.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+      saveBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        commitRename();
+      });
+      cancelBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        cancelRename();
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          commitRename();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          cancelRename();
+        }
+      });
+
+      renameRow.append(input, saveBtn, cancelBtn);
+      body.appendChild(renameRow);
+
+      setTimeout(function () {
+        input.focus();
+        input.select();
+      }, 0);
+    } else {
+      const titleEl = document.createElement('div');
+      titleEl.className = 'project-card-title';
+      titleEl.textContent = displayName;
+      titleEl.title = displayName;
+      body.appendChild(titleEl);
+    }
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'project-card-meta';
+    const countsText = t('projects.meta', {
+      slides: resolveSlideCount(proj),
+      steps: resolveStepCount(proj)
+    });
+    const ts = proj.updatedAt || proj.createdAt;
+    const dateText = ts ? dtf.format(new Date(ts)) : '';
+    metaEl.textContent = dateText ? countsText + ' · ' + dateText : countsText;
+    body.appendChild(metaEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'project-card-actions';
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'project-btn project-open-btn';
+    openBtn.innerHTML = '<i data-lucide="folder-open"></i>';
+    const openLabel = document.createElement('span');
+    openLabel.textContent = t('projects.openBtn');
+    openBtn.appendChild(openLabel);
+    openBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      handleOpenProject(proj);
+    });
+
+    const rightGroup = document.createElement('div');
+    rightGroup.className = 'project-card-actions-group';
+
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button';
+    renameBtn.className = 'project-btn project-rename-btn';
+    renameBtn.title = t('projects.rename');
+    renameBtn.setAttribute('aria-label', t('projects.rename'));
+    renameBtn.innerHTML = '<i data-lucide="edit-2"></i>';
+    renameBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      _renamingProjectId = proj.id;
+      renderProjectsGrid();
+    });
+
+    const dupBtn = document.createElement('button');
+    dupBtn.type = 'button';
+    dupBtn.className = 'project-btn project-dup-btn';
+    dupBtn.title = t('projects.duplicate');
+    dupBtn.setAttribute('aria-label', t('projects.duplicate'));
+    dupBtn.innerHTML = '<i data-lucide="copy"></i>';
+    dupBtn.addEventListener('click', async function (e) {
+      e.stopPropagation();
+      if (!HB.storage || typeof HB.storage.duplicateProject !== 'function') return;
+      dupBtn.disabled = true;
+      try {
+        await HB.storage.duplicateProject(proj.id);
+        toast(t('projects.duplicatedToast'), 'success');
+        await syncHeaderAndEmptyBtn();
+        await renderProjectsGrid();
+      } finally {
+        dupBtn.disabled = false;
+      }
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'project-btn project-delete-btn';
+    delBtn.title = t('projects.delete');
+    delBtn.setAttribute('aria-label', t('projects.delete'));
+    delBtn.innerHTML = '<i data-lucide="trash-2"></i>';
+    delBtn.addEventListener('click', async function (e) {
+      e.stopPropagation();
+      if (!HB.storage || typeof HB.storage.deleteProject !== 'function') return;
+
+      let confirmed = true;
+      if (HB.ui && typeof HB.ui.confirm === 'function') {
+        confirmed = await HB.ui.confirm({
+          title: t('projects.confirmDeleteTitle'),
+          message: t('projects.confirmDeleteMsg', { name: displayName }),
+          confirmText: t('projects.delete'),
+          danger: true
+        });
+      }
+      if (!confirmed) return;
+
+      delBtn.disabled = true;
+      try {
+        await HB.storage.deleteProject(proj.id);
+        syncWorkspaceAfterProjectSwitch();
+        await syncHeaderAndEmptyBtn();
+        await renderProjectsGrid();
+        toast(t('projects.deletedToast'), 'info');
+      } finally {
+        delBtn.disabled = false;
+      }
+    });
+
+    rightGroup.append(renameBtn, dupBtn, delBtn);
+    actions.append(openBtn, rightGroup);
+    body.appendChild(actions);
+
+    card.append(thumbWrap, body);
+
+    card.addEventListener('click', function () {
+      if (_renamingProjectId === proj.id) return;
+      handleOpenProject(proj);
+    });
+
+    return card;
+  }
+
+  async function renderProjectsGrid() {
+    const grid = $('projects-grid');
+    if (!grid) return;
+
+    const gen = ++_renderGen;
+    const lang = HB.state && HB.state.lang === 'en' ? 'en' : 'ar';
+
+    let projects = [];
+    if (HB.storage && typeof HB.storage.listProjects === 'function') {
+      try {
+        projects = await HB.storage.listProjects();
+      } catch (err) {
+        console.warn('[HB.projects] listProjects failed:', err);
+        projects = [];
+      }
+    }
+
+    if (gen !== _renderGen) return;
+
+    grid.innerHTML = '';
+
+    const searchInput = $('input-project-search');
+    const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const untitledLower = t('projects.untitled').toLowerCase();
+
+    const filtered = (Array.isArray(projects) ? projects : []).filter(function (proj) {
+      if (!query) return true;
+      const name = String(proj && proj.name ? proj.name : '').toLowerCase();
+      return name.indexOf(query) !== -1 || (!name && untitledLower.indexOf(query) !== -1);
+    });
+
+    if (!projects || projects.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'projects-empty';
+      empty.innerHTML = '<i data-lucide="folder-kanban"></i>';
+      const p = document.createElement('p');
+      p.textContent = t('projects.empty');
+      empty.appendChild(p);
+      grid.appendChild(empty);
+      refreshIcons();
+      return;
+    }
+
+    if (filtered.length === 0) {
+      const noMatch = document.createElement('div');
+      noMatch.className = 'projects-empty';
+      noMatch.innerHTML = '<i data-lucide="search-x"></i>';
+      const p = document.createElement('p');
+      p.textContent = t('projects.noMatches');
+      noMatch.appendChild(p);
+      grid.appendChild(noMatch);
+      refreshIcons();
+      return;
+    }
+
+    const dtf = new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'ar-SA', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+
+    filtered.forEach(function (proj) {
+      grid.appendChild(buildProjectCard(proj, dtf));
+    });
+
+    refreshIcons();
+  }
+
+  async function openModal() {
+    const modal = $('modal-projects');
+    if (!modal) return;
+
+    _renamingProjectId = null;
+
+    if (HB.timeline && typeof HB.timeline.stopReplayAndRestore === 'function') {
+      HB.timeline.stopReplayAndRestore();
+    }
+    if (HB.canvas && typeof HB.canvas.persistActiveSlide === 'function') {
+      HB.canvas.persistActiveSlide();
+    }
+    if (HB.storage && typeof HB.storage.saveWorkspace === 'function') {
+      try {
+        await HB.storage.saveWorkspace();
+      } catch (err) {
+        console.warn('[HB.projects] Pre-open saveWorkspace failed:', err);
+      }
+    }
+
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    await renderProjectsGrid();
+  }
+
+  function closeModal() {
+    const modal = $('modal-projects');
+    if (!modal) return;
+
+    _renamingProjectId = null;
+    _renderGen++;
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function init() {
+    if (_initialized) return;
+    _initialized = true;
+
+    const btnOpenHeader = $('btn-open-projects');
+    if (btnOpenHeader) {
+      btnOpenHeader.addEventListener('click', function () {
+        openModal();
+      });
+    }
+
+    const btnOpenEmpty = $('btn-open-projects-empty');
+    if (btnOpenEmpty) {
+      btnOpenEmpty.addEventListener('click', function () {
+        openModal();
+      });
+    }
+
+    const btnClose = $('btn-projects-close');
+    if (btnClose) {
+      btnClose.addEventListener('click', function () {
+        closeModal();
+      });
+    }
+
+    const modal = $('modal-projects');
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) {
+          closeModal();
+        }
+      });
+    }
+
+    const btnNew = $('btn-new-project');
+    if (btnNew) {
+      btnNew.addEventListener('click', async function () {
+        if (!HB.storage || typeof HB.storage.createNewProject !== 'function') return;
+        btnNew.disabled = true;
+        try {
+          if (HB.timeline && typeof HB.timeline.stopReplayAndRestore === 'function') {
+            HB.timeline.stopReplayAndRestore();
+          }
+          if (HB.canvas && typeof HB.canvas.persistActiveSlide === 'function') {
+            HB.canvas.persistActiveSlide();
+          }
+          await HB.storage.createNewProject();
+          closeModal();
+          syncWorkspaceAfterProjectSwitch();
+          await syncHeaderAndEmptyBtn();
+          toast(t('projects.createdToast'), 'success');
+        } finally {
+          btnNew.disabled = false;
+        }
+      });
+    }
+
+    const searchInput = $('input-project-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        if (isOpen()) {
+          renderProjectsGrid();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !isOpen()) return;
+      const confirmModal = $('modal-confirm');
+      if (confirmModal && !confirmModal.classList.contains('hidden')) return;
+      if (e.target && e.target.classList && e.target.classList.contains('project-rename-input')) return;
+      closeModal();
+    });
+
+    if (HB.bus && typeof HB.bus.on === 'function') {
+      HB.bus.on('project:changed', function () {
+        syncHeaderAndEmptyBtn();
+      });
+      HB.bus.on('slides:updated', function () {
+        syncHeaderAndEmptyBtn();
+      });
+      HB.bus.on('lang:changed', function () {
+        syncHeaderAndEmptyBtn();
+        if (isOpen()) {
+          renderProjectsGrid();
+        }
+      });
+    }
+
+    syncHeaderAndEmptyBtn();
+  }
+
+  HB.projects = {
+    init: init,
+    openModal: openModal,
+    closeModal: closeModal,
+    renderProjectsGrid: renderProjectsGrid,
+    syncHeaderAndEmptyBtn: syncHeaderAndEmptyBtn
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        if (!_initialized) init();
+      }, 50);
+    });
+  } else {
+    setTimeout(function () {
+      if (!_initialized) init();
+    }, 50);
+  }
+})(window.HB);

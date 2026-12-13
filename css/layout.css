@@ -60,6 +60,54 @@
   white-space: nowrap;
 }
 
+/* Project Switcher Pill */
+.project-switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 10px;
+  max-width: 190px;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.project-switcher-pill:hover {
+  border-color: var(--accent-gold);
+  background: var(--bg-hover);
+}
+
+.project-switcher-pill:focus-visible {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px var(--accent-gold-soft);
+}
+
+.project-switcher-pill .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+#active-project-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-switcher-pill .project-chevron {
+  width: 13px;
+  height: 13px;
+  color: var(--text-secondary);
+}
+
 /* Save Indicator */
 #save-indicator {
   display: inline-flex;
@@ -1312,5 +1360,11 @@ body.zen-mode.zen-hud-hidden .zen-hud-restore-btn:active {
 
   #app-header .header-sep {
     display: none;
+  }
+
+  .project-switcher-pill {
+    max-width: 120px;
+    padding-inline: 8px;
+    gap: 4px;
   }
 }

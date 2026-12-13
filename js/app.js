@@ -42,6 +42,15 @@
       if (saved.lang === 'ar' || saved.lang === 'en') HB.state.lang = saved.lang;
       if (saved.theme === 'dark' || saved.theme === 'light') HB.state.theme = saved.theme;
       if (saved.viewMode === 'focus' || saved.viewMode === 'board') HB.state.viewMode = saved.viewMode;
+      if (typeof saved.activeProjectId === 'string' && saved.activeProjectId) {
+        HB.state.activeProjectId = saved.activeProjectId;
+      }
+      if (typeof saved.activeProjectName === 'string') {
+        HB.state.activeProjectName = saved.activeProjectName;
+      }
+      if (typeof saved.activeProjectIsUntitled === 'boolean') {
+        HB.state.activeProjectIsUntitled = saved.activeProjectIsUntitled;
+      }
       if (saved.toolOptions && typeof saved.toolOptions === 'object') {
         HB.state.toolOptions = Object.assign({}, HB.state.toolOptions, saved.toolOptions);
       }
@@ -71,6 +80,9 @@
     }
     if (HB.slides && typeof HB.slides.init === 'function') {
       HB.slides.init();
+    }
+    if (HB.projects && typeof HB.projects.init === 'function') {
+      HB.projects.init();
     }
     if (HB.pwa && typeof HB.pwa.init === 'function') {
       HB.pwa.init();

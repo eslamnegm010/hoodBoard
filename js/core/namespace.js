@@ -56,7 +56,10 @@ window.HB = {
       speed: 1,
       currentStep: 0
     },
-    saveStatus: "saved"
+    saveStatus: "saved",
+    activeProjectId: null,
+    activeProjectName: "",
+    activeProjectIsUntitled: true
   },
   i18n: {},
   storage: {},
@@ -64,6 +67,7 @@ window.HB = {
   canvas: {},
   timeline: {},
   slides: {},
+  projects: {},
   exporter: {},
   ui: {},
   bus: {

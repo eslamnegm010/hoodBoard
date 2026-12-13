@@ -1531,3 +1531,32 @@ body.zen-mode.zen-tools-hidden .subbar-reopen-pill {
     height: 42px;
   }
 }
+
+/* Narrow phone portrait: horizontal scrollable dock above zen-bar to preserve slide width */
+@media (max-width: 600px) and (orientation: portrait) {
+  body.zen-mode #floating-dock {
+    inset-inline-start: 50%;
+    top: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) !important;
+    flex-direction: row;
+    max-width: calc(100% - 16px);
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  html[dir="rtl"] body.zen-mode #floating-dock {
+    transform: translateX(50%) !important;
+  }
+
+  body.zen-mode #floating-dock .dock-sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 3px;
+  }
+
+  body.zen-mode #canvas-viewport {
+    padding: 12px 8px 132px 8px;
+  }
+}

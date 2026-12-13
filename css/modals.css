@@ -251,6 +251,272 @@
   background: var(--bg-input);
 }
 
+/* ==========================================================================
+   Multi-Project Library Modal (#modal-projects)
+   ========================================================================== */
+.projects-search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 220px;
+}
+
+.projects-search-wrap .lucide {
+  position: absolute;
+  inset-inline-start: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+#input-project-search {
+  width: 100%;
+  height: 34px;
+  padding-inline-start: 32px;
+  padding-inline-end: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  font-size: 12.5px;
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#input-project-search:focus {
+  border-color: var(--accent-gold);
+  background: var(--bg-surface-solid);
+}
+
+#input-project-search::placeholder {
+  color: var(--text-muted);
+}
+
+#projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.project-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.project-card:hover {
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass);
+}
+
+.project-card.is-active {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 1px var(--accent-gold), var(--shadow-glass);
+  background: var(--bg-active);
+}
+
+.project-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.project-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.project-thumb-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0.45;
+}
+
+.project-thumb-placeholder img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.project-active-badge {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-gold);
+  color: #0B0D11;
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.project-active-badge .lucide {
+  width: 12px;
+  height: 12px;
+}
+
+.project-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  flex: 1;
+}
+
+.project-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-rename-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project-rename-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding-inline: 9px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--accent-gold);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.project-card-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.project-card-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.project-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 28px;
+  padding-inline: 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.project-btn .lucide {
+  width: 13px;
+  height: 13px;
+}
+
+.project-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.project-open-btn {
+  border-color: rgba(212, 175, 55, 0.38);
+  color: var(--accent-gold);
+  background: var(--accent-gold-soft);
+}
+
+.project-open-btn:hover {
+  background: var(--accent-gold);
+  color: #0B0D11;
+  border-color: var(--accent-gold);
+}
+
+.project-delete-btn:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.project-rename-save {
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.project-rename-save:hover {
+  background: var(--success);
+  color: #FFFFFF;
+}
+
+.projects-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 48px 24px;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.projects-empty .lucide {
+  width: 32px;
+  height: 32px;
+  color: var(--accent-gold);
+  opacity: 0.72;
+}
+
 /* Boardroom Lightbox Grid (#lightbox-grid) */
 #lightbox-grid {
   display: grid;
@@ -855,7 +1121,31 @@
   }
 }
 
+@media (max-width: 720px) {
+  #modal-projects .modal-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  #modal-projects .modal-header-actions {
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .projects-search-wrap {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}
+
 @media (hover: none), (pointer: coarse) {
+  .project-btn {
+    min-height: 34px;
+    min-width: 34px;
+    padding-inline: 10px;
+  }
+
   .lightbox-delete-btn {
     opacity: 0.92;
     width: 34px;

@@ -1057,6 +1057,25 @@
       const activeTool = (payload && payload.tool) || HB.state.activeTool;
       viewportEl.style.cursor = (activeTool === 'hand' || isSpaceDown) ? 'grab' : '';
     });
+
+    // Smooth re-fit on tablet/mobile Portrait <-> Landscape rotation
+    const handleOrientationRefit = () => {
+      if (HB.state.viewMode !== 'focus' || (HB.state.slides || []).length === 0) return;
+      setTimeout(() => {
+        fitAndResizeCanvas();
+      }, 120);
+      setTimeout(() => {
+        fitAndResizeCanvas();
+      }, 340);
+    };
+    window.addEventListener('orientationchange', handleOrientationRefit);
+    if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+      window.visualViewport.addEventListener('resize', () => {
+        if (HB.state.viewMode === 'focus' && (HB.state.slides || []).length > 0) {
+          requestAnimationFrame(fitAndResizeCanvas);
+        }
+      });
+    }
   }
 
   Object.assign(HB._studio, {
