@@ -304,6 +304,8 @@
       'projects.myProjects': 'مشاريعي المحفوظة',
       'projects.interactiveBadge': 'مشروع تفاعلي',
       'projects.openLessonBtn': 'فتح الدرس التفاعلي',
+      'lessons.harakatTitle': 'الحروف والحركات',
+      'lessons.madoudTitle': 'المدود',
       'projects.lessonMeta': '{sections} أقسام · {cards} بطاقة',
       'projects.lessonTags': 'شرائح · تكبير · سبورة · اختبار · صوت'
     },
@@ -608,6 +610,8 @@
       'projects.myProjects': 'My Saved Projects',
       'projects.interactiveBadge': 'Interactive',
       'projects.openLessonBtn': 'Open Interactive Lesson',
+      'lessons.harakatTitle': 'Letters & Harakat',
+      'lessons.madoudTitle': 'Arabic Madd',
       'projects.lessonMeta': '{sections} sections · {cards} cards',
       'projects.lessonTags': 'Slides · Zoom · Board · Quiz · Audio'
     }

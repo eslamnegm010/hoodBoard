@@ -1,5 +1,5 @@
 /* HoodBoard PWA Service Worker — App Shell Offline Support */
-const CACHE_NAME = 'hoodboard-shell-v8';
+const CACHE_NAME = 'hoodboard-shell-v9';
 const APP_SHELL = [
   './',
   './index.html',

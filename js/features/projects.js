@@ -753,6 +753,14 @@
       });
     }
 
+    document.querySelectorAll('.filmstrip-lesson-btn[data-lesson-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const lid = btn.getAttribute('data-lesson-id');
+        const found = READY_LESSONS.find(function (l) { return l.id === lid; });
+        if (found) openLesson(found);
+      });
+    });
+
     window.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'hb:close-lesson') {
         closeLesson();
