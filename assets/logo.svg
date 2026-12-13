@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <!-- Deep Matte Obsidian Architectural Base -->
+    <radialGradient id="bg" cx="30%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="#1B2232"/>
+      <stop offset="55%" stop-color="#0F131C"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </radialGradient>
+
+    <!-- Sculpted Warm Champagne Gold -->
+    <linearGradient id="goldH" x1="104" y1="112" x2="290" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCE79E"/>
+      <stop offset="48%" stop-color="#DCB443"/>
+      <stop offset="100%" stop-color="#AE861E"/>
+    </linearGradient>
+
+    <linearGradient id="goldB" x1="230" y1="112" x2="416" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DC8A"/>
+      <stop offset="52%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9E7716"/>
+    </linearGradient>
+
+    <!-- Royal Cobalt Precision Bridge -->
+    <linearGradient id="cobaltBar" x1="158" y1="256" x2="236" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+
+    <!-- Subtle Hairline Architectural Frame -->
+    <linearGradient id="frameBorder" x1="36" y1="36" x2="476" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5DC8B" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#D4AF37" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.32"/>
+    </linearGradient>
+
+    <filter id="markShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Obsidian Icon Canvas -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Subtle Hairline Architectural Inset Frame -->
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="url(#frameBorder)" stroke-width="3"/>
+
+  <!-- Interlocked Geometric HB Monogram -->
+  <g filter="url(#markShadow)">
+    <!-- H Left Vertical Stem -->
+    <rect x="108" y="116" width="52" height="280" rx="10" fill="url(#goldH)"/>
+
+    <!-- Precision Royal Cobalt H Crossbar (Clean Modern Bridge Between H and B) -->
+    <rect x="160" y="232" width="68" height="46" fill="url(#cobaltBar)"/>
+
+    <!-- B (Sharing its Spine as the Right Stem of H) -->
+    <!-- Constructed cleanly via evenodd path for optically crisp outer curves & sharp inner counters -->
+    <path fill-rule="evenodd" clip-rule="evenodd"
+          d="M 228 126
+             C 228 120.477 232.477 116 238 116
+             H 322
+             C 368 116 398 144 398 186
+             C 398 214 383 236 359 246
+             C 390 256 410 282 410 316
+             C 410 364 374 396 322 396
+             H 238
+             C 232.477 396 228 391.523 228 386
+             V 126 Z
+             M 280 162
+             V 228
+             H 318
+             C 336 228 348 215 348 195
+             C 348 175 336 162 318 162
+             H 280 Z
+             M 280 274
+             V 350
+             H 324
+             C 345 350 358 336 358 312
+             C 358 288 345 274 324 274
+             H 280 Z"
+          fill="url(#goldB)"/>
+  </g>
+</svg>

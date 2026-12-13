@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0E1015" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HoodBoard" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HoodBoard</title>
+
+  <!-- PWA & App Icons -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/controls.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+
+  <!-- Vendor Libraries -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
+
+  <!-- HoodBoard Core -->
+  <script defer src="js/core/namespace.js"></script>
+  <script defer src="js/core/i18n.js"></script>
+  <script defer src="js/core/storage.js"></script>
+  <script defer src="js/core/history.js"></script>
+  <script defer src="js/core/pwa.js"></script>
+
+  <!-- HoodBoard Studio Engine -->
+  <script defer src="js/studio/overlays.js"></script>
+  <script defer src="js/studio/canvas-tools.js"></script>
+  <script defer src="js/studio/canvas-core.js"></script>
+
+  <!-- HoodBoard Features & Entrypoint -->
+  <script defer src="js/features/timeline.js"></script>
+  <script defer src="js/features/pdf-import.js"></script>
+  <script defer src="js/features/slides.js"></script>
+  <script defer src="js/features/exporter.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+<!-- Top Studio Header (52px) -->
+<header id="app-header">
+  <div class="header-cluster">
+    <button id="btn-toggle-filmstrip" class="hb-icon-btn active" type="button" data-tooltip-key="tooltip.toggleFilmstrip" data-tooltip-pos="bottom" data-tooltip-align="start" aria-label="Toggle Filmstrip">
+      <i data-lucide="panel-left"></i>
+    </button>
+
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <img class="brand-logo-img" src="assets/favicon.png" alt="HoodBoard" width="28" height="28" />
+      </span>
+      <span id="app-brand-title" dir="ltr">HoodBoard</span>
+    </div>
+
+    <div id="save-indicator" class="is-saved" data-status="saved" aria-live="polite">
+      <span class="save-dot"></span>
+      <span id="save-status-text" data-i18n="save.saved">محفوظ</span>
+    </div>
+  </div>
+
+  <div class="header-cluster">
+    <div class="segmented-pill" role="group" aria-label="View Mode">
+      <button id="btn-view-focus" class="seg-btn active" type="button" data-tooltip-key="tooltip.viewFocus" data-tooltip-pos="bottom">
+        <i data-lucide="focus"></i>
+        <span class="seg-label-hide-sm" data-i18n="view.focus">تركيز</span>
+      </button>
+      <button id="btn-view-board" class="seg-btn" type="button" data-tooltip-key="tooltip.viewBoard" data-tooltip-pos="bottom">
+        <i data-lucide="layers"></i>
+        <span class="seg-label-hide-sm" data-i18n="view.board">لوح متصل</span>
+      </button>
+    </div>
+
+    <span class="header-sep"></span>
+
+    <button id="btn-open-lightbox" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.lightbox" data-tooltip-pos="bottom">
+      <i data-lucide="layout-grid"></i>
+    </button>
+    <button id="btn-open-snapshots" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.snapshots" data-tooltip-pos="bottom">
+      <i data-lucide="history"></i>
+    </button>
+
+    <span class="header-sep"></span>
+
+    <button id="btn-undo" class="hb-icon-btn" type="button" disabled data-tooltip-key="tooltip.undo" data-tooltip-pos="bottom">
+      <i data-lucide="undo-2"></i>
+    </button>
+    <button id="btn-redo" class="hb-icon-btn" type="button" disabled data-tooltip-key="tooltip.redo" data-tooltip-pos="bottom">
+      <i data-lucide="redo-2"></i>
+    </button>
+
+    <span class="header-sep"></span>
+
+    <button id="btn-reset-slide" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.resetSlide" data-tooltip-pos="bottom">
+      <i data-lucide="rotate-ccw"></i>
+    </button>
+    <button id="btn-reset-all" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.resetAll" data-tooltip-pos="bottom">
+      <i data-lucide="trash-2"></i>
+    </button>
+  </div>
+
+  <div class="header-cluster">
+    <div class="dropdown-anchor">
+      <button id="btn-export-menu" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.exportMenu" data-tooltip-pos="bottom">
+        <i data-lucide="download"></i>
+        <span class="seg-label-hide-sm" data-i18n="export.menu">تصدير</span>
+        <i data-lucide="chevron-down"></i>
+      </button>
+      <div id="export-dropdown" class="hidden" role="menu">
+        <button id="btn-export-png" class="dropdown-item" type="button" role="menuitem">
+          <i data-lucide="image"></i>
+          <span data-i18n="export.png">تصدير الشريحة الحالية (PNG)</span>
+        </button>
+        <button id="btn-export-pdf" class="dropdown-item" type="button" role="menuitem">
+          <i data-lucide="file-text"></i>
+          <span data-i18n="export.pdf">تصدير العرض الكامل (PDF)</span>
+        </button>
+        <div class="dropdown-sep"></div>
+        <button id="btn-export-json" class="dropdown-item" type="button" role="menuitem">
+          <i data-lucide="file-code"></i>
+          <span data-i18n="export.json">تصدير مساحة العمل (.json)</span>
+        </button>
+        <button id="btn-import-json" class="dropdown-item" type="button" role="menuitem">
+          <i data-lucide="upload"></i>
+          <span data-i18n="export.importJson">استيراد مساحة عمل (.json)</span>
+        </button>
+        <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+      </div>
+    </div>
+
+    <button id="btn-zen-mode" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.zenMode" data-tooltip-pos="bottom">
+      <i data-lucide="maximize-2"></i>
+    </button>
+
+    <button id="btn-install-app" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.installApp" data-tooltip-pos="bottom" aria-label="Install App">
+      <i data-lucide="tablet-smartphone"></i>
+    </button>
+
+    <button id="btn-theme-toggle" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.themeToggle" data-tooltip-pos="bottom">
+      <i data-lucide="sun"></i>
+    </button>
+
+    <div class="segmented-pill" role="group" aria-label="Language" data-tooltip-key="tooltip.language" data-tooltip-pos="bottom">
+      <button id="btn-lang-ar" class="seg-btn active" type="button" aria-pressed="true">عربي</button>
+      <button id="btn-lang-en" class="seg-btn" type="button" aria-pressed="false">EN</button>
+    </div>
+
+    <button id="btn-toggle-inspector" class="hb-icon-btn active" type="button" data-tooltip-key="tooltip.toggleInspector" data-tooltip-pos="bottom" data-tooltip-align="end" aria-label="Toggle Inspector">
+      <i data-lucide="panel-right"></i>
+    </button>
+  </div>
+</header>
+
+<!-- Main Workspace Shell -->
+<main id="workspace-shell">
+  <div id="drawer-backdrop" class="hidden" aria-hidden="true"></div>
+  <!-- Filmstrip Drawer -->
+  <aside id="filmstrip-panel" aria-label="Slides Filmstrip">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-title" data-i18n="filmstrip.title">الشرائح</span>
+        <span id="filmstrip-count" class="panel-badge">0</span>
+      </div>
+      <button id="btn-add-images-strip" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.addSlides" data-tooltip-pos="bottom" data-tooltip-align="end">
+        <i data-lucide="plus"></i>
+      </button>
+    </div>
+    <div id="filmstrip-list"></div>
+  </aside>
+
+  <!-- Center Viewport Area -->
+  <section id="viewport-area">
+    <!-- Empty State -->
+    <div id="empty-state">
+      <div id="dropzone-card">
+        <div class="empty-icon-badge empty-brand-badge">
+          <img class="empty-brand-logo" src="assets/logo.png" alt="HoodBoard" width="68" height="68" />
+        </div>
+        <h1 class="empty-title" data-i18n="empty.title">HoodBoard Executive Studio</h1>
+        <p class="empty-subtitle" data-i18n="empty.subtitle">اسحب الصور أو لقطات الشاشة وأفلتها هنا لبناء عرض تقديمي تفاعلي مع شروحات متسلسلة عبر الزمن.</p>
+        <div class="empty-actions">
+          <button id="btn-upload-empty" class="hb-btn hb-btn-primary" type="button">
+            <i data-lucide="upload"></i>
+            <span data-i18n="empty.uploadBtn">رفع صور أو ملف PDF</span>
+          </button>
+          <button id="btn-load-demo" class="hb-btn" type="button">
+            <i data-lucide="sparkles"></i>
+            <span data-i18n="empty.demoBtn">تحميل عرض تجريبي تنفيذي</span>
+          </button>
+        </div>
+        <p class="empty-formats" data-i18n="empty.formats">يدعم PDF · PNG · JPG · WebP · SVG بدقة عالية دون اقتصاص</p>
+        <input id="input-image-upload" type="file" multiple accept="image/*,application/pdf,.pdf" class="hidden" />
+      </div>
+    </div>
+
+    <!-- Focus Stage -->
+    <div id="focus-stage" class="hidden">
+      <!-- Floating Slide Nav & Zoom Pill -->
+      <div id="stage-controls-top">
+        <div class="stage-pill-group">
+          <button id="btn-prev-slide" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.prevSlide" data-tooltip-pos="bottom">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <span id="slide-counter-badge">00 / 00</span>
+          <button id="btn-next-slide" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.nextSlide" data-tooltip-pos="bottom">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+        <span class="stage-pill-sep"></span>
+        <div class="stage-pill-group">
+          <button id="btn-zoom-out" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.zoomOut" data-tooltip-pos="bottom">
+            <i data-lucide="zoom-out"></i>
+          </button>
+          <span id="zoom-label">100%</span>
+          <button id="btn-zoom-in" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.zoomIn" data-tooltip-pos="bottom">
+            <i data-lucide="zoom-in"></i>
+          </button>
+          <button id="btn-zoom-fit" type="button" data-tooltip-key="tooltip.zoomFit" data-tooltip-pos="bottom" data-i18n="stage.fit">ملاءمة</button>
+        </div>
+      </div>
+
+      <!-- Architectural Dot-Grid Canvas Stage -->
+      <div id="canvas-viewport">
+        <div id="canvas-stack">
+          <canvas id="fabric-canvas"></canvas>
+          <canvas id="laser-canvas"></canvas>
+          <div id="spotlight-layer" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Timeline Replay Bar -->
+      <div id="timeline-bar">
+        <button id="btn-replay-toggle" type="button" data-tooltip-key="tooltip.replayPlay">
+          <i data-lucide="play"></i>
+        </button>
+        <button id="btn-replay-prev" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.replayPrev">
+          <i data-lucide="skip-back"></i>
+        </button>
+        <input id="timeline-scrubber" class="timeline-range" type="range" min="0" max="0" value="0" aria-label="Timeline Step Scrubber">
+        <button id="btn-replay-next" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.replayNext">
+          <i data-lucide="skip-forward"></i>
+        </button>
+        <span id="timeline-step-label">0 / 0</span>
+        <button id="btn-replay-speed" type="button" data-tooltip-key="tooltip.replaySpeed">1x</button>
+      </div>
+
+      <!-- Studio Tool Popovers -->
+      <div id="popover-shapes" class="studio-popover hidden" role="dialog" aria-label="Shapes Studio">
+        <div class="popover-header">
+          <span class="popover-title" data-i18n="popover.shapes">الأشكال الهندسية</span>
+        </div>
+        <div class="popover-grid popover-grid-shapes">
+          <button class="popover-tool-btn active" type="button" data-shape="rect" data-tooltip-key="tool.rect">
+            <i data-lucide="square"></i>
+            <span class="popover-btn-label" data-i18n="tool_rect">مستطيل</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="ellipse" data-tooltip-key="tool.ellipse">
+            <i data-lucide="circle"></i>
+            <span class="popover-btn-label" data-i18n="tool_ellipse">بيضاوي</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="triangle" data-tooltip-key="tool.triangle">
+            <i data-lucide="triangle"></i>
+            <span class="popover-btn-label" data-i18n="tool_triangle">مثلث</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="diamond" data-tooltip-key="tool.diamond">
+            <i data-lucide="diamond"></i>
+            <span class="popover-btn-label" data-i18n="tool_diamond">معيّن</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="line" data-tooltip-key="tool.line">
+            <i data-lucide="minus"></i>
+            <span class="popover-btn-label" data-i18n="tool_line">خط</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="arrow" data-tooltip-key="tool.arrow">
+            <i data-lucide="arrow-up-right"></i>
+            <span class="popover-btn-label" data-i18n="tool_arrow">سهم</span>
+          </button>
+          <button class="popover-tool-btn" type="button" data-shape="doubleArrow" data-tooltip-key="tool.doubleArrow">
+            <i data-lucide="move-horizontal"></i>
+            <span class="popover-btn-label" data-i18n="tool_doubleArrow">سهم مزدوج</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="popover-stamps" class="studio-popover hidden" role="dialog" aria-label="Executive Stamps">
+        <div class="popover-header">
+          <span class="popover-title" data-i18n="popover.stamps">الأختام التنفيذية</span>
+        </div>
+        <div class="popover-grid popover-grid-stamps">
+          <button class="popover-stamp-btn active" type="button" data-stamp="check">
+            <span class="stamp-preview stamp-preview-check" aria-hidden="true">✓</span>
+            <span class="popover-btn-label" data-i18n="stamp.check">معتمد</span>
+          </button>
+          <button class="popover-stamp-btn" type="button" data-stamp="cross">
+            <span class="stamp-preview stamp-preview-cross" aria-hidden="true">✕</span>
+            <span class="popover-btn-label" data-i18n="stamp.cross">مرفوض</span>
+          </button>
+          <button class="popover-stamp-btn" type="button" data-stamp="star">
+            <span class="stamp-preview stamp-preview-star" aria-hidden="true">★</span>
+            <span class="popover-btn-label" data-i18n="stamp.star">أولوية</span>
+          </button>
+          <button class="popover-stamp-btn" type="button" data-stamp="alert">
+            <span class="stamp-preview stamp-preview-alert" aria-hidden="true">!</span>
+            <span class="popover-btn-label" data-i18n="stamp.alert">تنبيه</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="popover-colors" class="studio-popover hidden" role="dialog" aria-label="Color Studio">
+        <div class="popover-header">
+          <span class="popover-title" data-i18n="popover.colors">استوديو الألوان</span>
+          <span id="color-popover-hex-label" dir="ltr">#D4AF37</span>
+        </div>
+
+        <div class="popover-section">
+          <span class="popover-section-label" data-i18n="colors.accents">ألوان مميزة</span>
+          <div class="popover-swatch-row">
+            <button class="popover-swatch active" type="button" data-color="#D4AF37" style="background:#D4AF37" aria-label="Champagne Gold"></button>
+            <button class="popover-swatch" type="button" data-color="#3B82F6" style="background:#3B82F6" aria-label="Royal Cobalt"></button>
+            <button class="popover-swatch" type="button" data-color="#EF4444" style="background:#EF4444" aria-label="Crimson"></button>
+            <button class="popover-swatch" type="button" data-color="#10B981" style="background:#10B981" aria-label="Emerald"></button>
+            <button class="popover-swatch" type="button" data-color="#F59E0B" style="background:#F59E0B" aria-label="Amber"></button>
+            <button class="popover-swatch" type="button" data-color="#8B5CF6" style="background:#8B5CF6" aria-label="Violet"></button>
+            <button class="popover-swatch" type="button" data-color="#06B6D4" style="background:#06B6D4" aria-label="Cyan"></button>
+            <button class="popover-swatch" type="button" data-color="#EC4899" style="background:#EC4899" aria-label="Magenta"></button>
+          </div>
+        </div>
+
+        <div class="popover-section">
+          <span class="popover-section-label" data-i18n="colors.neutrals">درجات محايدة</span>
+          <div class="popover-swatch-row">
+            <button class="popover-swatch" type="button" data-color="#FFFFFF" style="background:#FFFFFF" aria-label="Pure White"></button>
+            <button class="popover-swatch" type="button" data-color="#CBD5E1" style="background:#CBD5E1" aria-label="Cool Silver"></button>
+            <button class="popover-swatch" type="button" data-color="#64748B" style="background:#64748B" aria-label="Slate"></button>
+            <button class="popover-swatch" type="button" data-color="#334155" style="background:#334155" aria-label="Graphite"></button>
+            <button class="popover-swatch" type="button" data-color="#111827" style="background:#111827" aria-label="Obsidian"></button>
+            <button class="popover-swatch" type="button" data-color="#000000" style="background:#000000" aria-label="Jet Black"></button>
+          </div>
+        </div>
+
+        <div class="popover-section">
+          <span class="popover-section-label" data-i18n="colors.pastels">ألوان باستيل هادئة</span>
+          <div class="popover-swatch-row">
+            <button class="popover-swatch" type="button" data-color="#FDE68A" style="background:#FDE68A" aria-label="Soft Gold"></button>
+            <button class="popover-swatch" type="button" data-color="#BFDBFE" style="background:#BFDBFE" aria-label="Soft Sky"></button>
+            <button class="popover-swatch" type="button" data-color="#A7F3D0" style="background:#A7F3D0" aria-label="Soft Mint"></button>
+            <button class="popover-swatch" type="button" data-color="#FECACA" style="background:#FECACA" aria-label="Soft Rose"></button>
+            <button class="popover-swatch" type="button" data-color="#DDD6FE" style="background:#DDD6FE" aria-label="Soft Lavender"></button>
+            <button class="popover-swatch" type="button" data-color="#FBCFE8" style="background:#FBCFE8" aria-label="Soft Blush"></button>
+          </div>
+        </div>
+
+        <div class="popover-section">
+          <span class="popover-section-label" data-i18n="colors.recent">المستخدمة مؤخراً</span>
+          <div id="recent-colors-grid" class="popover-swatch-row"></div>
+        </div>
+
+        <div class="popover-divider"></div>
+
+        <div class="popover-custom-row">
+          <span class="popover-section-label" data-i18n="colors.custom">لون مخصص</span>
+          <div class="popover-hex-controls">
+            <input type="color" id="input-custom-color" value="#D4AF37" aria-label="Custom Color">
+            <input type="text" id="input-hex-color" maxlength="7" value="#D4AF37" dir="ltr" aria-label="Hex Color">
+          </div>
+        </div>
+
+        <div class="popover-opacity-row">
+          <span class="popover-section-label" data-i18n="colors.opacity">الشفافية</span>
+          <input id="input-opacity" type="range" min="15" max="100" value="100" aria-label="Opacity">
+          <span id="opacity-val" dir="ltr">100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Continuous Board Mode -->
+    <div id="board-stage" class="hidden">
+      <div id="board-container"></div>
+    </div>
+
+    <!-- Contextual Sub-bar (directly above Floating Dock) -->
+    <div id="context-subbar" role="toolbar" aria-label="Tool Options">
+      <div id="subbar-presets" class="subbar-group">
+        <button class="preset-chip active" type="button" data-preset="0" aria-label="Preset 1">
+          <span class="preset-dot" style="background:#D4AF37"></span>
+        </button>
+        <button class="preset-chip" type="button" data-preset="1" aria-label="Preset 2">
+          <span class="preset-dot" style="background:#3B82F6"></span>
+        </button>
+        <button class="preset-chip" type="button" data-preset="2" aria-label="Preset 3">
+          <span class="preset-dot" style="background:#EF4444"></span>
+        </button>
+        <button id="btn-save-preset" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.savePreset">
+          <i data-lucide="bookmark-plus"></i>
+        </button>
+      </div>
+
+      <div id="subbar-colors" class="subbar-group">
+        <span class="subbar-divider"></span>
+        <button id="btn-open-color-popover" class="color-studio-trigger" type="button" data-tooltip-key="tooltip.colorStudio">
+          <span id="active-color-preview" style="background:#D4AF37"></span>
+          <i data-lucide="chevron-up"></i>
+        </button>
+        <button class="color-swatch active" type="button" data-color="#D4AF37" style="background:#D4AF37" aria-label="Champagne Gold"></button>
+        <button class="color-swatch" type="button" data-color="#3B82F6" style="background:#3B82F6" aria-label="Royal Cobalt"></button>
+        <button class="color-swatch" type="button" data-color="#EF4444" style="background:#EF4444" aria-label="Crimson"></button>
+        <button class="color-swatch" type="button" data-color="#10B981" style="background:#10B981" aria-label="Emerald"></button>
+        <button class="color-swatch" type="button" data-color="#F8FAFC" style="background:#F8FAFC" aria-label="Alabaster White"></button>
+        <button class="color-swatch" type="button" data-color="#111827" style="background:#111827" aria-label="Obsidian Ink"></button>
+      </div>
+
+      <div id="subbar-stroke-group" class="subbar-group">
+        <span class="subbar-divider"></span>
+        <span class="subbar-label" data-i18n="subbar.stroke">السُمك</span>
+        <div class="stroke-presets" role="group" aria-label="Stroke Width Presets">
+          <button class="stroke-preset-btn" type="button" data-width="2" aria-label="2px">
+            <span class="stroke-dot" data-size="2"></span>
+          </button>
+          <button class="stroke-preset-btn active" type="button" data-width="4" aria-label="4px">
+            <span class="stroke-dot" data-size="4"></span>
+          </button>
+          <button class="stroke-preset-btn" type="button" data-width="8" aria-label="8px">
+            <span class="stroke-dot" data-size="8"></span>
+          </button>
+          <button class="stroke-preset-btn" type="button" data-width="14" aria-label="14px">
+            <span class="stroke-dot" data-size="14"></span>
+          </button>
+          <button class="stroke-preset-btn" type="button" data-width="22" aria-label="22px">
+            <span class="stroke-dot" data-size="22"></span>
+          </button>
+        </div>
+        <input id="input-stroke-width" type="range" min="1" max="28" value="4" aria-label="Stroke Width">
+        <span id="stroke-width-val" dir="ltr">4px</span>
+      </div>
+
+      <div id="subbar-dash-group" class="subbar-group hidden">
+        <span class="subbar-divider"></span>
+        <button id="btn-stroke-solid" class="subbar-toggle-btn active" type="button" data-stroke-style="solid" data-i18n="subbar.strokeSolid">متصل</button>
+        <button id="btn-stroke-dashed" class="subbar-toggle-btn" type="button" data-stroke-style="dashed" data-i18n="subbar.strokeDashed">متقطع</button>
+        <button id="btn-stroke-dotted" class="subbar-toggle-btn" type="button" data-stroke-style="dotted" data-i18n="subbar.strokeDotted">منقّط</button>
+      </div>
+
+      <div id="subbar-fill-group" class="subbar-group hidden">
+        <span class="subbar-divider"></span>
+        <button id="btn-fill-none" class="subbar-toggle-btn active" type="button" data-fill-mode="none" data-i18n="subbar.fillNone">بلا</button>
+        <button id="btn-fill-translucent" class="subbar-toggle-btn" type="button" data-fill-mode="translucent" data-i18n="subbar.fillTranslucent">شفاف</button>
+        <button id="btn-fill-solid" class="subbar-toggle-btn" type="button" data-fill-mode="solid" data-i18n="subbar.fillSolid">صلب</button>
+      </div>
+
+      <div id="subbar-redact-group" class="subbar-group hidden">
+        <span class="subbar-divider"></span>
+        <button id="btn-redact-blur" class="subbar-toggle-btn active" type="button" data-i18n="subbar.redactBlur">تمويه</button>
+        <button id="btn-redact-pixelate" class="subbar-toggle-btn" type="button" data-i18n="subbar.redactPixelate">بكسلة</button>
+        <button id="btn-redact-solid" class="subbar-toggle-btn" type="button" data-i18n="subbar.redactSolid">طمس صلب</button>
+      </div>
+
+      <div id="subbar-spotlight-group" class="subbar-group hidden">
+        <button id="btn-spotlight-rect" class="subbar-toggle-btn active" type="button" data-i18n="subbar.spotlightRect">مستطيل</button>
+        <button id="btn-spotlight-circle" class="subbar-toggle-btn" type="button" data-i18n="subbar.spotlightCircle">دائري</button>
+        <button id="btn-spotlight-close" class="subbar-toggle-btn" type="button">
+          <i data-lucide="x"></i>
+          <span data-i18n="subbar.spotlightClose">إغلاق</span>
+        </button>
+      </div>
+
+      <div id="subbar-text-group" class="subbar-group hidden">
+        <span class="subbar-divider"></span>
+        <select id="select-font-family" class="subbar-select" aria-label="Font Family">
+          <option value="Cairo">Cairo</option>
+          <option value="Tajawal">Tajawal</option>
+          <option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option>
+          <option value="Amiri">Amiri</option>
+          <option value="Inter">Inter</option>
+        </select>
+        <div class="subbar-stepper">
+          <button id="btn-font-dec" class="subbar-step-btn" type="button" data-tooltip-key="tooltip.fontDec">−</button>
+          <input id="input-font-size" class="subbar-number" type="number" min="12" max="120" value="28" aria-label="Font Size">
+          <button id="btn-font-inc" class="subbar-step-btn" type="button" data-tooltip-key="tooltip.fontInc">+</button>
+        </div>
+        <button id="btn-font-bold" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.bold">
+          <i data-lucide="bold"></i>
+        </button>
+        <button id="btn-font-italic" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.italic">
+          <i data-lucide="italic"></i>
+        </button>
+        <button id="btn-font-underline" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.underline">
+          <i data-lucide="underline"></i>
+        </button>
+        <button id="btn-align-right" class="subbar-toggle-btn subbar-icon-btn active" type="button" data-tooltip-key="tooltip.alignRight">
+          <i data-lucide="align-right"></i>
+        </button>
+        <button id="btn-align-center" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.alignCenter">
+          <i data-lucide="align-center"></i>
+        </button>
+        <button id="btn-align-left" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.alignLeft">
+          <i data-lucide="align-left"></i>
+        </button>
+        <button id="btn-text-backdrop" class="subbar-toggle-btn active" type="button" data-i18n="subbar.textBackdrop">خلفية</button>
+      </div>
+
+      <div id="subbar-object-actions" class="subbar-group hidden">
+        <span class="subbar-divider"></span>
+        <button id="btn-obj-duplicate" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.duplicate">
+          <i data-lucide="copy"></i>
+        </button>
+        <button id="btn-obj-front" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.bringFront">
+          <i data-lucide="arrow-up-to-line"></i>
+        </button>
+        <button id="btn-obj-back" class="subbar-toggle-btn subbar-icon-btn" type="button" data-tooltip-key="tooltip.sendBack">
+          <i data-lucide="arrow-down-to-line"></i>
+        </button>
+        <button id="btn-delete-selected" class="subbar-toggle-btn subbar-danger-btn" type="button" data-tooltip-key="tooltip.deleteSelected">
+          <i data-lucide="trash-2"></i>
+          <span data-i18n="subbar.deleteSelected">حذف</span>
+        </button>
+      </div>
+
+      <span class="subbar-divider"></span>
+      <button id="btn-close-subbar" class="subbar-toggle-btn subbar-icon-btn subbar-close-btn" type="button" data-tooltip-key="tooltip.hideSubbar" aria-label="Hide Style Bar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- Compact Pill to Reopen Dismissed Style Bar -->
+    <button id="btn-reopen-subbar" class="subbar-reopen-pill hidden" type="button" data-tooltip-key="tooltip.showSubbar" aria-label="Show Style Bar">
+      <span id="reopen-subbar-dot" class="reopen-color-dot"></span>
+      <i data-lucide="sliders-horizontal"></i>
+      <span data-i18n="subbar.reopen">الألوان والخصائص</span>
+    </button>
+
+    <!-- Floating Glass Dock -->
+    <nav id="floating-dock" aria-label="Annotation Tools">
+      <!-- Group 1: Navigate & Present -->
+      <button class="dock-btn active" type="button" data-tool="select" data-tooltip-key="tool.select">
+        <i data-lucide="mouse-pointer-2"></i>
+      </button>
+      <button class="dock-btn" type="button" data-tool="hand" data-tooltip-key="tool.hand">
+        <i data-lucide="hand"></i>
+      </button>
+      <button class="dock-btn" type="button" data-tool="laser" data-tooltip-key="tool.laser">
+        <i data-lucide="circle-dot"></i>
+      </button>
+      <button class="dock-btn" type="button" data-tool="spotlight" data-tooltip-key="tool.spotlight">
+        <i data-lucide="aperture"></i>
+      </button>
+
+      <span class="dock-sep"></span>
+
+      <!-- Group 2: Pens & Ink -->
+      <button class="dock-btn" type="button" data-tool="pen" data-tooltip-key="tool.pen">
+        <i data-lucide="pen-tool"></i>
+        <span class="dock-color-dot" style="background:#D4AF37"></span>
+      </button>
+      <button class="dock-btn" type="button" data-tool="marker" data-tooltip-key="tool.marker">
+        <i data-lucide="brush"></i>
+        <span class="dock-color-dot" style="background:#D4AF37"></span>
+      </button>
+      <button class="dock-btn" type="button" data-tool="highlighter" data-tooltip-key="tool.highlighter">
+        <i data-lucide="highlighter"></i>
+        <span class="dock-color-dot" style="background:#D4AF37"></span>
+      </button>
+      <button class="dock-btn" type="button" data-tool="dashed" data-tooltip-key="tool.dashed">
+        <i data-lucide="spline"></i>
+        <span class="dock-color-dot" style="background:#D4AF37"></span>
+      </button>
+
+      <span class="dock-sep"></span>
+
+      <!-- Group 3: Shapes & Callouts -->
+      <button id="btn-shapes-popover" class="dock-btn dock-has-popover" type="button" data-tool-group="shapes" data-tooltip-key="tool.shapes">
+        <i data-lucide="square"></i>
+        <span class="dock-caret" aria-hidden="true"></span>
+      </button>
+      <button class="dock-btn" type="button" data-tool="arrow" data-tooltip-key="tool.arrow">
+        <i data-lucide="arrow-up-right"></i>
+      </button>
+      <button class="dock-btn" type="button" data-tool="pin" data-tooltip-key="tool.pin">
+        <i data-lucide="map-pin"></i>
+      </button>
+      <button id="btn-stamps-popover" class="dock-btn dock-has-popover" type="button" data-tool="stamp" data-tooltip-key="tool.stamp">
+        <i data-lucide="stamp"></i>
+        <span class="dock-caret" aria-hidden="true"></span>
+      </button>
+      <button class="dock-btn" type="button" data-tool="redact" data-tooltip-key="tool.redact">
+        <i data-lucide="eye-off"></i>
+      </button>
+      <button class="dock-btn" type="button" data-tool="text" data-tooltip-key="tool.text">
+        <i data-lucide="type"></i>
+      </button>
+
+      <span class="dock-sep"></span>
+
+      <!-- Group 4: Erase -->
+      <button class="dock-btn" type="button" data-tool="eraser" data-tooltip-key="tool.eraser">
+        <i data-lucide="eraser"></i>
+      </button>
+    </nav>
+
+    <!-- Global Drag & Drop Overlay -->
+    <div id="global-drop-overlay" class="hidden">
+      <div class="global-drop-box">
+        <i data-lucide="upload-cloud"></i>
+        <p data-i18n="drop.overlayText">أفلت الصور أو ملفات PDF لإضافتها إلى العرض</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steps / Layers Inspector Drawer -->
+  <aside id="inspector-panel" aria-label="Steps Inspector">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <span class="panel-title" data-i18n="inspector.title">خطوات الشرح</span>
+        <span id="inspector-step-count" class="panel-badge">0</span>
+      </div>
+    </div>
+    <div id="steps-list"></div>
+    <div id="inspector-empty">
+      <i data-lucide="layers"></i>
+      <p data-i18n="inspector.empty">لا توجد شروحات على هذه الشريحة بعد. اختر أداة من الشريط السفلي للبدء.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- Zen / Theater Floating Bar -->
+<div id="zen-bar">
+  <button id="zen-btn-prev" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.prevSlide">
+    <i data-lucide="chevron-left"></i>
+  </button>
+  <span id="zen-slide-counter">00 / 00</span>
+  <button id="zen-btn-next" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.nextSlide">
+    <i data-lucide="chevron-right"></i>
+  </button>
+  <span class="stage-pill-sep"></span>
+  <button id="zen-btn-replay" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.replayPlay">
+    <i data-lucide="play"></i>
+  </button>
+  <input id="zen-scrubber" class="timeline-range" type="range" min="0" max="0" value="0" aria-label="Zen Timeline Scrubber">
+  <span id="zen-step-label">0 / 0</span>
+  <button id="zen-btn-speed" class="zen-speed-btn" type="button" data-tooltip-key="tooltip.replaySpeed">1x</button>
+  <span class="stage-pill-sep"></span>
+  <button id="zen-btn-undo" class="stage-mini-btn" type="button" disabled data-tooltip-key="tooltip.undo">
+    <i data-lucide="undo-2"></i>
+  </button>
+  <button id="zen-btn-redo" class="stage-mini-btn" type="button" disabled data-tooltip-key="tooltip.redo">
+    <i data-lucide="redo-2"></i>
+  </button>
+  <span class="stage-pill-sep"></span>
+  <button id="zen-btn-laser" class="stage-mini-btn" type="button" data-tooltip-key="tool.laser">
+    <i data-lucide="circle-dot"></i>
+  </button>
+  <button id="zen-btn-spotlight" class="stage-mini-btn" type="button" data-tooltip-key="tool.spotlight">
+    <i data-lucide="aperture"></i>
+  </button>
+  <button id="zen-btn-tools" class="stage-mini-btn active" type="button" data-tooltip-key="tooltip.zenToggleTools" aria-pressed="true">
+    <i data-lucide="pen-tool"></i>
+  </button>
+  <span class="stage-pill-sep"></span>
+  <button id="zen-btn-fullscreen" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.fullscreen">
+    <i data-lucide="maximize"></i>
+  </button>
+  <button id="zen-btn-hide-hud" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.zenHideHud">
+    <i data-lucide="eye-off"></i>
+  </button>
+  <button id="zen-btn-exit" type="button">
+    <i data-lucide="log-out"></i>
+    <span data-i18n="zen.exit">إنهاء العرض</span>
+  </button>
+</div>
+<button id="zen-hud-restore" type="button" class="zen-hud-restore-btn" data-tooltip-key="tooltip.zenShowHud" aria-label="Show Controls">
+  <i data-lucide="eye"></i>
+  <span data-i18n="zen.showControls">Show Controls</span>
+</button>
+<div id="popover-speed" class="studio-popover speed-popover hidden" role="dialog" aria-label="Replay Speed" aria-hidden="true" dir="ltr">
+  <button class="speed-option-btn" type="button" data-speed="0.5">0.5x</button>
+  <button class="speed-option-btn" type="button" data-speed="0.75">0.75x</button>
+  <button class="speed-option-btn active" type="button" data-speed="1">1x</button>
+  <button class="speed-option-btn" type="button" data-speed="1.5">1.5x</button>
+  <button class="speed-option-btn" type="button" data-speed="2">2x</button>
+  <button class="speed-option-btn" type="button" data-speed="3">3x</button>
+</div>
+
+<!-- Boardroom Lightbox Grid Modal -->
+<div id="modal-lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+  <div class="modal-card modal-xl">
+    <div class="modal-header">
+      <h2 id="lightbox-title" class="modal-title">
+        <i data-lucide="layout-grid"></i>
+        <span data-i18n="lightbox.title">منصة تنظيم الشرائح</span>
+      </h2>
+      <div class="modal-header-actions">
+        <button id="btn-lightbox-add" class="hb-btn hb-btn-primary" type="button">
+          <i data-lucide="plus"></i>
+          <span data-i18n="lightbox.add">إضافة صور</span>
+        </button>
+        <button id="btn-lightbox-close" class="hb-icon-btn" type="button" aria-label="Close">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="lightbox-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Snapshots Manager Modal -->
+<div id="modal-snapshots" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="snapshots-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="snapshots-title" class="modal-title">
+        <i data-lucide="history"></i>
+        <span data-i18n="snapshots.title">نقاط الحفظ (Snapshots)</span>
+      </h2>
+      <button id="btn-snapshots-close" class="hb-icon-btn" type="button" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="snapshot-create-row">
+        <input id="input-snapshot-name" type="text" data-i18n-placeholder="snapshots.placeholder" placeholder="اسم نقطة الحفظ (مثال: نسخة اجتماع مجلس الإدارة)">
+        <button id="btn-save-snapshot" class="hb-btn hb-btn-primary" type="button" data-i18n="snapshots.saveBtn">حفظ نسخة</button>
+      </div>
+      <div id="snapshots-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal-card modal-sm">
+    <div class="modal-header">
+      <h2 id="confirm-title" class="modal-title"></h2>
+      <button id="btn-confirm-close" class="hb-icon-btn" type="button" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message"></p>
+    </div>
+    <div class="modal-footer">
+      <button id="btn-confirm-cancel" class="hb-btn" type="button" data-i18n="confirm.cancel">إلغاء</button>
+      <button id="btn-confirm-ok" class="hb-btn hb-btn-primary" type="button" data-i18n="confirm.ok">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install App Modal (PWA / Tablet Home Screen) -->
+<div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+  <div class="modal-card modal-sm">
+    <div class="modal-header">
+      <h2 id="install-modal-title" class="modal-title">
+        <i data-lucide="tablet-smartphone"></i>
+        <span data-i18n="install.title">تثبيت HoodBoard كتطبيق</span>
+      </h2>
+      <button id="btn-install-close" class="hb-icon-btn" type="button" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body install-modal-body">
+      <div class="install-brand-hero">
+        <img class="install-app-icon" src="assets/logo.png" alt="HoodBoard" width="72" height="72" />
+        <div class="install-brand-text">
+          <strong dir="ltr">HoodBoard</strong>
+          <p data-i18n="install.subtitle">أضفه إلى الشاشة الرئيسية للتابلت ليعمل بملء الشاشة كتطبيق مستقل تماماً.</p>
+        </div>
+      </div>
+
+      <button id="btn-install-native" class="hb-btn hb-btn-primary install-native-btn hidden" type="button">
+        <i data-lucide="download"></i>
+        <span data-i18n="install.nativeBtn">تثبيت التطبيق الآن</span>
+      </button>
+
+      <div id="install-guide-ios" class="install-steps-box hidden">
+        <p class="install-steps-heading" data-i18n="install.iosHeading">خطوات التثبيت على iPad / Safari:</p>
+        <ol class="install-steps-list">
+          <li data-i18n="install.iosStep1">اضغط على أيقونة المشاركة (Share) في شريط Safari العلوي.</li>
+          <li data-i18n="install.iosStep2">اختر «إضافة إلى الشاشة الرئيسية» (Add to Home Screen) ثم اضغط «إضافة».</li>
+        </ol>
+      </div>
+
+      <div id="install-guide-generic" class="install-steps-box">
+        <p class="install-steps-heading" data-i18n="install.genericHeading">خطوات التثبيت على التابلت أو المتصفح:</p>
+        <ol class="install-steps-list">
+          <li data-i18n="install.genericStep1">افتح قائمة المتصفح (⋮) أو أيقونة التثبيت في شريط العنوان.</li>
+          <li data-i18n="install.genericStep2">اختر «تثبيت التطبيق» (Install App) أو «إضافة إلى الشاشة الرئيسية».</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Export Progress Overlay -->
+<div id="export-overlay" class="hidden" role="status" aria-live="polite">
+  <div class="export-card">
+    <p id="export-progress-text" data-i18n="export.preparing">جاري تجهيز ملف العرض...</p>
+    <div class="export-bar-track">
+      <div id="export-progress-bar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
