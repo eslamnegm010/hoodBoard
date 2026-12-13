@@ -154,14 +154,16 @@
 }
 
 #btn-export-menu {
+  width: auto;
+  min-width: calc(32px * var(--ui-scale));
   gap: 6px;
-  padding-inline: 10px;
-  height: 32px;
+  padding-inline: calc(10px * var(--ui-scale));
+  height: calc(32px * var(--ui-scale));
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--bg-input);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale));
   font-weight: 600;
 }
 
@@ -1450,6 +1452,22 @@ body.zen-mode.zen-hud-hidden .zen-hud-restore-btn:active {
 
   .project-switcher-pill {
     max-width: 120px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 980px) {
+  .header-hide-tablet {
+    display: none !important;
+  }
+
+  #app-brand-title {
+    display: none;
+  }
+
+  #app-header {
+    overflow: visible;
     padding-inline: 8px;
     gap: 4px;
   }

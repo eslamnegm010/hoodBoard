@@ -9,6 +9,10 @@
   let _boardRenderGen = 0;
   let _lightboxRenderGen = 0;
   let _renamingSnapshotId = null;
+  let _uiScaleFitTimer = null;
+
+  const UI_SCALE_STORAGE_KEY = 'hb.uiScale';
+  const VALID_UI_SCALES = [0.75, 0.85, 1, 1.15];
 
   const TOOL_HOTKEYS = {
     v: 'select',
@@ -198,10 +202,12 @@
     const emptyEl = $('empty-state');
     const focusEl = $('focus-stage');
     const boardEl = $('board-stage');
+    const dockEl = $('floating-dock');
 
     if (emptyEl) emptyEl.classList.toggle('hidden', hasSlides);
     if (focusEl) focusEl.classList.toggle('hidden', !hasSlides || HB.state.viewMode !== 'focus');
     if (boardEl) boardEl.classList.toggle('hidden', !hasSlides || HB.state.viewMode !== 'board');
+    if (dockEl) dockEl.classList.toggle('hidden', !hasSlides);
 
     const btnFocus = $('btn-view-focus');
     const btnBoard = $('btn-view-board');
@@ -864,40 +870,42 @@
     if (btnRedo) btnRedo.addEventListener('click', () => HB.history && HB.history.redo && HB.history.redo());
 
     const btnResetSlide = $('btn-reset-slide');
-    if (btnResetSlide) {
-      btnResetSlide.addEventListener('click', async () => {
-        if ((HB.state.slides || []).length === 0) return;
-        const lang = HB.state.lang === 'en' ? 'en' : 'ar';
-        const ok = await confirmDialog({
-          title: t('confirm_reset_slide_title', lang === 'ar' ? 'مسح رسومات الشريحة' : 'Reset Current Slide'),
-          message: t('confirm_reset_slide_msg', lang === 'ar' ? 'سيتم حذف جميع التعليقات والرسومات على هذه الشريحة فقط.' : 'All annotations on the current slide will be removed.'),
-          confirmText: t('btn_reset', lang === 'ar' ? 'مسح' : 'Reset'),
-          danger: true
-        });
-        if (!ok) return;
-        if (HB.timeline && HB.timeline.stopReplayAndRestore) HB.timeline.stopReplayAndRestore();
-        if (HB.canvas && HB.canvas.resetCurrentSlide) HB.canvas.resetCurrentSlide();
-        toast(t('toast_slide_reset', lang === 'ar' ? 'تم مسح تعليقات الشريحة' : 'Slide annotations cleared'), 'info');
+    const promptResetSlide = async () => {
+      if ((HB.state.slides || []).length === 0) return;
+      const lang = HB.state.lang === 'en' ? 'en' : 'ar';
+      const ok = await confirmDialog({
+        title: t('confirm_reset_slide_title', lang === 'ar' ? 'مسح رسومات الشريحة' : 'Reset Current Slide'),
+        message: t('confirm_reset_slide_msg', lang === 'ar' ? 'سيتم حذف جميع التعليقات والرسومات على هذه الشريحة فقط.' : 'All annotations on the current slide will be removed.'),
+        confirmText: t('btn_reset', lang === 'ar' ? 'مسح' : 'Reset'),
+        danger: true
       });
+      if (!ok) return;
+      if (HB.timeline && HB.timeline.stopReplayAndRestore) HB.timeline.stopReplayAndRestore();
+      if (HB.canvas && HB.canvas.resetCurrentSlide) HB.canvas.resetCurrentSlide();
+      toast(t('toast_slide_reset', lang === 'ar' ? 'تم مسح تعليقات الشريحة' : 'Slide annotations cleared'), 'info');
+    };
+    if (btnResetSlide) {
+      btnResetSlide.addEventListener('click', promptResetSlide);
     }
 
     const btnResetAll = $('btn-reset-all');
-    if (btnResetAll) {
-      btnResetAll.addEventListener('click', async () => {
-        if ((HB.state.slides || []).length === 0) return;
-        const lang = HB.state.lang === 'en' ? 'en' : 'ar';
-        const ok = await confirmDialog({
-          title: t('confirm_reset_all_title', lang === 'ar' ? 'مسح جميع الرسومات' : 'Reset All Slides'),
-          message: t('confirm_reset_all_msg', lang === 'ar' ? 'سيتم حذف جميع التعليقات من كافة الشرائح مع الإبقاء على الصور.' : 'All annotations across every slide will be removed. Images will remain intact.'),
-          confirmText: t('btn_reset_all', lang === 'ar' ? 'مسح الكل' : 'Reset All'),
-          danger: true
-        });
-        if (!ok) return;
-        if (HB.timeline && HB.timeline.stopReplayAndRestore) HB.timeline.stopReplayAndRestore();
-        if (HB.canvas && HB.canvas.resetAllSlides) HB.canvas.resetAllSlides();
-        if (HB.state.viewMode === 'board') renderBoardMode();
-        toast(t('toast_all_reset', lang === 'ar' ? 'تم مسح التعليقات من جميع الشرائح' : 'All slide annotations cleared'), 'info');
+    const promptResetAll = async () => {
+      if ((HB.state.slides || []).length === 0) return;
+      const lang = HB.state.lang === 'en' ? 'en' : 'ar';
+      const ok = await confirmDialog({
+        title: t('confirm_reset_all_title', lang === 'ar' ? 'مسح جميع الرسومات' : 'Reset All Slides'),
+        message: t('confirm_reset_all_msg', lang === 'ar' ? 'سيتم حذف جميع التعليقات من كافة الشرائح مع الإبقاء على الصور.' : 'All annotations across every slide will be removed. Images will remain intact.'),
+        confirmText: t('btn_reset_all', lang === 'ar' ? 'مسح الكل' : 'Reset All'),
+        danger: true
       });
+      if (!ok) return;
+      if (HB.timeline && HB.timeline.stopReplayAndRestore) HB.timeline.stopReplayAndRestore();
+      if (HB.canvas && HB.canvas.resetAllSlides) HB.canvas.resetAllSlides();
+      if (HB.state.viewMode === 'board') renderBoardMode();
+      toast(t('toast_all_reset', lang === 'ar' ? 'تم مسح التعليقات من جميع الشرائح' : 'All slide annotations cleared'), 'info');
+    };
+    if (btnResetAll) {
+      btnResetAll.addEventListener('click', promptResetAll);
     }
 
     const btnTheme = $('btn-theme-toggle');
@@ -1153,11 +1161,121 @@
     // Snapshots modal
     const btnOpenSnaps = $('btn-open-snapshots');
     const modalSnaps = $('modal-snapshots');
+    const openSnapshotsModal = () => {
+      if (!modalSnaps) return;
+      _renamingSnapshotId = null;
+      openModal(modalSnaps);
+      renderSnapshotsList();
+    };
     if (btnOpenSnaps && modalSnaps) {
-      btnOpenSnaps.addEventListener('click', () => {
-        _renamingSnapshotId = null;
-        openModal(modalSnaps);
-        renderSnapshotsList();
+      btnOpenSnaps.addEventListener('click', openSnapshotsModal);
+    }
+
+    // Settings & Display Scale modal
+    const btnOpenSettings = $('btn-open-settings');
+    const btnCloseSettings = $('btn-settings-close');
+    const modalSettings = $('modal-settings');
+
+    if (btnOpenSettings && modalSettings) {
+      btnOpenSettings.addEventListener('click', () => {
+        syncSettingsModalState();
+        openModal(modalSettings);
+        refreshIcons();
+      });
+    }
+
+    if (btnCloseSettings && modalSettings) {
+      btnCloseSettings.addEventListener('click', () => closeModal(modalSettings));
+    }
+
+    if (modalSettings) {
+      modalSettings.addEventListener('click', (e) => {
+        if (e.target === modalSettings) closeModal(modalSettings);
+      });
+    }
+
+    document.querySelectorAll('.ui-scale-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = parseFloat(btn.dataset.scale || '1');
+        applyUiScale(val, true);
+      });
+    });
+
+    const settingsThemeDark = $('settings-theme-dark');
+    const settingsThemeLight = $('settings-theme-light');
+    if (settingsThemeDark) {
+      settingsThemeDark.addEventListener('click', () => {
+        if (HB.ui && HB.ui.applyTheme) HB.ui.applyTheme('dark');
+        HB.bus.emit('state:changed');
+        syncSettingsModalState();
+      });
+    }
+    if (settingsThemeLight) {
+      settingsThemeLight.addEventListener('click', () => {
+        if (HB.ui && HB.ui.applyTheme) HB.ui.applyTheme('light');
+        HB.bus.emit('state:changed');
+        syncSettingsModalState();
+      });
+    }
+
+    const settingsLangAr = $('settings-lang-ar');
+    const settingsLangEn = $('settings-lang-en');
+    if (settingsLangAr) {
+      settingsLangAr.addEventListener('click', () => {
+        if (HB.i18n && HB.i18n.applyLanguage) HB.i18n.applyLanguage('ar');
+        HB.bus.emit('state:changed');
+        syncSettingsModalState();
+      });
+    }
+    if (settingsLangEn) {
+      settingsLangEn.addEventListener('click', () => {
+        if (HB.i18n && HB.i18n.applyLanguage) HB.i18n.applyLanguage('en');
+        HB.bus.emit('state:changed');
+        syncSettingsModalState();
+      });
+    }
+
+    const settingsBtnLightbox = $('settings-btn-lightbox');
+    if (settingsBtnLightbox) {
+      settingsBtnLightbox.addEventListener('click', () => {
+        closeModal(modalSettings);
+        slidesMod.openLightbox();
+      });
+    }
+
+    const settingsBtnSnapshots = $('settings-btn-snapshots');
+    if (settingsBtnSnapshots) {
+      settingsBtnSnapshots.addEventListener('click', () => {
+        closeModal(modalSettings);
+        openSnapshotsModal();
+      });
+    }
+
+    const settingsBtnResetSlide = $('settings-btn-reset-slide');
+    if (settingsBtnResetSlide) {
+      settingsBtnResetSlide.addEventListener('click', () => {
+        closeModal(modalSettings);
+        promptResetSlide();
+      });
+    }
+
+    const settingsBtnResetAll = $('settings-btn-reset-all');
+    if (settingsBtnResetAll) {
+      settingsBtnResetAll.addEventListener('click', () => {
+        closeModal(modalSettings);
+        promptResetAll();
+      });
+    }
+
+    const settingsBtnInstall = $('settings-btn-install');
+    if (settingsBtnInstall) {
+      settingsBtnInstall.addEventListener('click', () => {
+        closeModal(modalSettings);
+        if (HB.pwa && typeof HB.pwa.triggerNativeInstall === 'function') {
+          HB.pwa.triggerNativeInstall();
+        } else if (HB.pwa && typeof HB.pwa.openInstallModal === 'function') {
+          HB.pwa.openInstallModal();
+        }
       });
     }
 
@@ -1307,6 +1425,11 @@
           }
           return;
         }
+        const modalSettings = $('modal-settings');
+        if (isModalOpen(modalSettings)) {
+          closeModal(modalSettings);
+          return;
+        }
         const modalSnaps = $('modal-snapshots');
         if (isModalOpen(modalSnaps)) {
           closeModal(modalSnaps);
@@ -1388,6 +1511,114 @@
     });
   }
 
+  function normalizeUiScale(scaleVal) {
+    const num = Number(scaleVal);
+    if (!Number.isFinite(num)) return 1;
+    let best = VALID_UI_SCALES[0];
+    let bestDist = Math.abs(num - best);
+    for (let i = 1; i < VALID_UI_SCALES.length; i++) {
+      const dist = Math.abs(num - VALID_UI_SCALES[i]);
+      if (dist < bestDist) {
+        best = VALID_UI_SCALES[i];
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  function syncSettingsModalState() {
+    const curScale = normalizeUiScale(HB.state.uiScale || 1);
+    document.querySelectorAll('.ui-scale-btn').forEach((btn) => {
+      const val = parseFloat(btn.dataset.scale || '1');
+      const isActive = Math.abs(val - curScale) < 0.01;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    const isLight = HB.state.theme === 'light';
+    const darkBtn = $('settings-theme-dark');
+    const lightBtn = $('settings-theme-light');
+    if (darkBtn) {
+      darkBtn.classList.toggle('active', !isLight);
+      darkBtn.setAttribute('aria-pressed', !isLight ? 'true' : 'false');
+    }
+    if (lightBtn) {
+      lightBtn.classList.toggle('active', isLight);
+      lightBtn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    }
+
+    const isEn = HB.state.lang === 'en';
+    const arBtn = $('settings-lang-ar');
+    const enBtn = $('settings-lang-en');
+    if (arBtn) {
+      arBtn.classList.toggle('active', !isEn);
+      arBtn.setAttribute('aria-pressed', !isEn ? 'true' : 'false');
+    }
+    if (enBtn) {
+      enBtn.classList.toggle('active', isEn);
+      enBtn.setAttribute('aria-pressed', isEn ? 'true' : 'false');
+    }
+
+    const headerInstall = $('btn-install-app');
+    const settingsInstall = $('settings-btn-install');
+    if (settingsInstall && headerInstall) {
+      settingsInstall.classList.toggle('hidden', headerInstall.classList.contains('hidden'));
+    }
+  }
+
+  function applyUiScale(scaleVal, persist = true) {
+    const nextScale = normalizeUiScale(scaleVal);
+    HB.state.uiScale = nextScale;
+    document.documentElement.style.setProperty('--ui-scale', String(nextScale));
+
+    document.querySelectorAll('.ui-scale-btn').forEach((btn) => {
+      const val = parseFloat(btn.dataset.scale || '1');
+      const isActive = Math.abs(val - nextScale) < 0.01;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    if (persist) {
+      try {
+        localStorage.setItem(UI_SCALE_STORAGE_KEY, String(nextScale));
+      } catch (err) {
+        console.warn('[HB.slides] Unable to persist uiScale:', err);
+      }
+    }
+
+    if (_uiScaleFitTimer) clearTimeout(_uiScaleFitTimer);
+    _uiScaleFitTimer = setTimeout(() => {
+      _uiScaleFitTimer = null;
+      if (HB.canvas && typeof HB.canvas.fitToScreen === 'function') {
+        HB.canvas.fitToScreen();
+      }
+    }, 60);
+  }
+
+  function initUiScale() {
+    let savedRaw = null;
+    try {
+      savedRaw = localStorage.getItem(UI_SCALE_STORAGE_KEY);
+    } catch (err) {
+      savedRaw = null;
+    }
+
+    if (savedRaw !== null && savedRaw !== '') {
+      const parsed = parseFloat(savedRaw);
+      if (Number.isFinite(parsed)) {
+        applyUiScale(parsed, false);
+        return;
+      }
+    }
+
+    const isCompactTouch = Boolean(
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches &&
+      (window.innerWidth <= 960 || window.innerHeight <= 600)
+    );
+    applyUiScale(isCompactTouch ? 0.85 : 1, false);
+  }
+
   const slidesMod = {
     init() {
       if (_initialized) return;
@@ -1398,10 +1629,12 @@
         HB.state.inspectorOpen = false;
       }
 
+      initUiScale();
       wireFileIngestion();
       wireHeaderAndStageControls();
       wireKeyboardShortcuts();
       updatePanelStates();
+      syncSettingsModalState();
 
       window.addEventListener('resize', () => {
         if (isTabletOverlayBreakpoint() && HB.state.filmstripOpen && HB.state.inspectorOpen) {
@@ -1433,7 +1666,12 @@
         syncZenToolButtons();
       });
 
+      HB.bus.on('theme:changed', () => {
+        syncSettingsModalState();
+      });
+
       HB.bus.on('lang:changed', () => {
+        syncSettingsModalState();
         slidesMod.renderFilmstrip();
         if (isModalOpen($('modal-lightbox'))) renderLightboxGrid();
         if (isModalOpen($('modal-snapshots'))) renderSnapshotsList();
@@ -1441,6 +1679,7 @@
       });
     },
 
+    applyUiScale,
     updateStageVisibility,
     updateSlideCounters,
     renderBoardMode,

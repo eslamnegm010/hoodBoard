@@ -307,7 +307,19 @@
       'lessons.harakatTitle': 'الحروف والحركات',
       'lessons.madoudTitle': 'المدود',
       'projects.lessonMeta': '{sections} أقسام · {cards} بطاقة',
-      'projects.lessonTags': 'شرائح · تكبير · سبورة · اختبار · صوت'
+      'projects.lessonTags': 'شرائح · تكبير · سبورة · اختبار · صوت',
+      'tooltip.settings': 'إعدادات العرض والواجهة',
+      'settings.title': 'إعدادات العرض والواجهة',
+      'settings.scaleLabel': 'مقياس أشرطة الواجهة (UI Scale)',
+      'settings.scaleCompact': 'مكثف',
+      'settings.scaleTablet': 'تابلت (تلقائي)',
+      'settings.scaleStandard': 'قياسي',
+      'settings.scaleLarge': 'موسّع',
+      'settings.appearanceLabel': 'المظهر',
+      'settings.darkTheme': 'داكن',
+      'settings.lightTheme': 'فاتح',
+      'settings.languageLabel': 'اللغة',
+      'settings.quickActionsLabel': 'إجراءات سريعة'
     },
     en: {
       'app.brand': 'HoodBoard',
@@ -613,7 +625,19 @@
       'lessons.harakatTitle': 'Letters & Harakat',
       'lessons.madoudTitle': 'Arabic Madd',
       'projects.lessonMeta': '{sections} sections · {cards} cards',
-      'projects.lessonTags': 'Slides · Zoom · Board · Quiz · Audio'
+      'projects.lessonTags': 'Slides · Zoom · Board · Quiz · Audio',
+      'tooltip.settings': 'Display & Studio Settings',
+      'settings.title': 'Display & Studio Settings',
+      'settings.scaleLabel': 'Toolbar & HUD Scale',
+      'settings.scaleCompact': 'Compact',
+      'settings.scaleTablet': 'Tablet (Auto)',
+      'settings.scaleStandard': 'Standard',
+      'settings.scaleLarge': 'Large',
+      'settings.appearanceLabel': 'Appearance',
+      'settings.darkTheme': 'Dark',
+      'settings.lightTheme': 'Light',
+      'settings.languageLabel': 'Language',
+      'settings.quickActionsLabel': 'Quick Actions'
     }
   };
 

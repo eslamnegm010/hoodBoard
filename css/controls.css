@@ -38,8 +38,8 @@ html[dir="rtl"] #stage-controls-top {
 }
 
 .stage-mini-btn {
-  width: 26px;
-  height: 26px;
+  width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
   border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
@@ -111,8 +111,8 @@ html[dir="rtl"] #timeline-bar {
 }
 
 #btn-replay-toggle {
-  width: 28px;
-  height: 28px;
+  width: calc(30px * var(--ui-scale));
+  height: calc(30px * var(--ui-scale));
   border-radius: 50%;
   background: var(--accent-gold);
   color: #0B0D11;
@@ -566,6 +566,14 @@ html[data-theme="light"] .color-swatch {
   color: var(--text-primary);
 }
 
+/* Hide dock, subbar, reopen pill and popovers whenever empty state is active */
+#viewport-area:has(#empty-state:not(.hidden)) #floating-dock,
+#viewport-area:has(#empty-state:not(.hidden)) #context-subbar,
+#viewport-area:has(#empty-state:not(.hidden)) #btn-reopen-subbar,
+#viewport-area:has(#empty-state:not(.hidden)) .studio-popover {
+  display: none !important;
+}
+
 /* ==========================================================================
    Floating Glass Dock (#floating-dock)
    ========================================================================== */
@@ -578,7 +586,7 @@ html[data-theme="light"] .color-swatch {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 6px 8px;
+  padding: calc(5px * var(--ui-scale)) calc(7px * var(--ui-scale));
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -594,8 +602,8 @@ html[dir="rtl"] #floating-dock {
 
 .dock-btn {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: calc(36px * var(--ui-scale));
+  height: calc(36px * var(--ui-scale));
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -1351,9 +1359,18 @@ body.zen-mode.zen-tools-hidden .subbar-reopen-pill {
   }
 
   .dock-btn {
-    width: 44px;
-    height: 44px;
+    width: calc(38px * var(--ui-scale));
+    height: calc(38px * var(--ui-scale));
+    min-width: 30px;
+    min-height: 30px;
     flex-shrink: 0;
+  }
+
+  .hb-icon-btn {
+    width: calc(34px * var(--ui-scale));
+    height: calc(34px * var(--ui-scale));
+    min-width: 30px;
+    min-height: 30px;
   }
 
   .dock-color-dot {
@@ -1411,8 +1428,8 @@ body.zen-mode.zen-tools-hidden .subbar-reopen-pill {
   }
 
   .color-swatch {
-    width: 26px;
-    height: 26px;
+    width: calc(22px * var(--ui-scale));
+    height: calc(22px * var(--ui-scale));
     flex-shrink: 0;
   }
 
@@ -1476,14 +1493,18 @@ body.zen-mode.zen-tools-hidden .subbar-reopen-pill {
   }
 
   #btn-replay-toggle {
-    width: 36px;
-    height: 36px;
+    width: calc(34px * var(--ui-scale));
+    height: calc(34px * var(--ui-scale));
+    min-width: 28px;
+    min-height: 28px;
     flex-shrink: 0;
   }
 
   .stage-mini-btn {
-    width: 34px;
-    height: 34px;
+    width: calc(32px * var(--ui-scale));
+    height: calc(32px * var(--ui-scale));
+    min-width: 28px;
+    min-height: 28px;
     flex-shrink: 0;
   }
 
@@ -1527,8 +1548,44 @@ body.zen-mode.zen-tools-hidden .subbar-reopen-pill {
   }
 
   body.zen-mode #floating-dock .dock-btn {
-    width: 42px;
-    height: 42px;
+    width: calc(38px * var(--ui-scale));
+    height: calc(38px * var(--ui-scale));
+    min-width: 30px;
+    min-height: 30px;
+  }
+}
+
+/* Short landscape tablets: compact empty state so all buttons remain reachable */
+@media (max-height: 580px) {
+  #empty-state {
+    overflow-y: auto;
+    align-items: flex-start;
+    padding: 14px;
+  }
+
+  #dropzone-card {
+    padding: 18px 20px;
+    max-width: 520px;
+    margin: auto;
+  }
+
+  .empty-brand-badge {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 10px;
+  }
+
+  .empty-title {
+    font-size: 16.5px;
+  }
+
+  .empty-subtitle {
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+
+  .empty-formats {
+    margin-top: 10px;
   }
 }
 

@@ -113,10 +113,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/controls.css" />
-  <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/tokens.css?v=10" />
+  <link rel="stylesheet" href="css/layout.css?v=10" />
+  <link rel="stylesheet" href="css/controls.css?v=10" />
+  <link rel="stylesheet" href="css/modals.css?v=10" />
 
   <!-- Vendor Libraries -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
@@ -125,24 +125,24 @@
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
 
   <!-- HoodBoard Core -->
-  <script defer src="js/core/namespace.js"></script>
-  <script defer src="js/core/i18n.js"></script>
-  <script defer src="js/core/storage.js"></script>
-  <script defer src="js/core/history.js"></script>
-  <script defer src="js/core/pwa.js"></script>
+  <script defer src="js/core/namespace.js?v=10"></script>
+  <script defer src="js/core/i18n.js?v=10"></script>
+  <script defer src="js/core/storage.js?v=10"></script>
+  <script defer src="js/core/history.js?v=10"></script>
+  <script defer src="js/core/pwa.js?v=10"></script>
 
   <!-- HoodBoard Studio Engine -->
-  <script defer src="js/studio/overlays.js"></script>
-  <script defer src="js/studio/canvas-tools.js"></script>
-  <script defer src="js/studio/canvas-core.js"></script>
+  <script defer src="js/studio/overlays.js?v=10"></script>
+  <script defer src="js/studio/canvas-tools.js?v=10"></script>
+  <script defer src="js/studio/canvas-core.js?v=10"></script>
 
   <!-- HoodBoard Features & Entrypoint -->
-  <script defer src="js/features/timeline.js"></script>
-  <script defer src="js/features/pdf-import.js"></script>
-  <script defer src="js/features/slides.js"></script>
-  <script defer src="js/features/exporter.js"></script>
-  <script defer src="js/features/projects.js"></script>
-  <script defer src="js/app.js"></script>
+  <script defer src="js/features/timeline.js?v=10"></script>
+  <script defer src="js/features/pdf-import.js?v=10"></script>
+  <script defer src="js/features/slides.js?v=10"></script>
+  <script defer src="js/features/exporter.js?v=10"></script>
+  <script defer src="js/features/projects.js?v=10"></script>
+  <script defer src="js/app.js?v=10"></script>
 </head>
 <body>
 <!-- Branded Launch Splash Screen -->
@@ -197,10 +197,10 @@
 
     <span class="header-sep"></span>
 
-    <button id="btn-open-lightbox" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.lightbox" data-tooltip-pos="bottom">
+    <button id="btn-open-lightbox" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.lightbox" data-tooltip-pos="bottom">
       <i data-lucide="layout-grid"></i>
     </button>
-    <button id="btn-open-snapshots" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.snapshots" data-tooltip-pos="bottom">
+    <button id="btn-open-snapshots" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.snapshots" data-tooltip-pos="bottom">
       <i data-lucide="history"></i>
     </button>
 
@@ -215,10 +215,10 @@
 
     <span class="header-sep"></span>
 
-    <button id="btn-reset-slide" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.resetSlide" data-tooltip-pos="bottom">
+    <button id="btn-reset-slide" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.resetSlide" data-tooltip-pos="bottom">
       <i data-lucide="rotate-ccw"></i>
     </button>
-    <button id="btn-reset-all" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.resetAll" data-tooltip-pos="bottom">
+    <button id="btn-reset-all" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.resetAll" data-tooltip-pos="bottom">
       <i data-lucide="trash-2"></i>
     </button>
   </div>
@@ -256,18 +256,22 @@
       <i data-lucide="maximize-2"></i>
     </button>
 
-    <button id="btn-install-app" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.installApp" data-tooltip-pos="bottom" aria-label="Install App">
+    <button id="btn-install-app" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.installApp" data-tooltip-pos="bottom" aria-label="Install App">
       <i data-lucide="tablet-smartphone"></i>
     </button>
 
-    <button id="btn-theme-toggle" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.themeToggle" data-tooltip-pos="bottom">
+    <button id="btn-theme-toggle" class="hb-icon-btn header-hide-tablet" type="button" data-tooltip-key="tooltip.themeToggle" data-tooltip-pos="bottom">
       <i data-lucide="sun"></i>
     </button>
 
-    <div class="segmented-pill" role="group" aria-label="Language" data-tooltip-key="tooltip.language" data-tooltip-pos="bottom">
+    <div class="segmented-pill header-hide-tablet" role="group" aria-label="Language" data-tooltip-key="tooltip.language" data-tooltip-pos="bottom">
       <button id="btn-lang-ar" class="seg-btn active" type="button" aria-pressed="true">عربي</button>
       <button id="btn-lang-en" class="seg-btn" type="button" aria-pressed="false">EN</button>
     </div>
+
+    <button id="btn-open-settings" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.settings" data-tooltip-pos="bottom" aria-label="Display & Settings">
+      <i data-lucide="settings-2"></i>
+    </button>
 
     <button id="btn-toggle-inspector" class="hb-icon-btn active" type="button" data-tooltip-key="tooltip.toggleInspector" data-tooltip-pos="bottom" data-tooltip-align="end" aria-label="Toggle Inspector">
       <i data-lucide="panel-right"></i>
@@ -970,6 +974,92 @@
           <li data-i18n="install.genericStep1">افتح قائمة المتصفح (⋮) أو أيقونة التثبيت في شريط العنوان.</li>
           <li data-i18n="install.genericStep2">اختر «تثبيت التطبيق» (Install App) أو «إضافة إلى الشاشة الرئيسية».</li>
         </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Display & Settings Modal -->
+<div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+  <div class="modal-card modal-sm">
+    <div class="modal-header">
+      <h2 id="settings-modal-title" class="modal-title">
+        <i data-lucide="settings-2"></i>
+        <span data-i18n="settings.title">إعدادات العرض والواجهة</span>
+      </h2>
+      <button id="btn-settings-close" class="hb-icon-btn" type="button" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body settings-modal-body">
+      <div class="settings-section">
+        <span class="settings-label" data-i18n="settings.scaleLabel">حجم أشرطة الواجهة (UI Scale)</span>
+        <div class="settings-scale-grid" role="group" aria-label="UI Scale">
+          <button class="ui-scale-btn" type="button" data-scale="0.75" aria-pressed="false">
+            <span class="ui-scale-value" dir="ltr">75%</span>
+            <span class="ui-scale-hint" data-i18n="settings.scaleCompact">مكثف</span>
+          </button>
+          <button class="ui-scale-btn" type="button" data-scale="0.85" aria-pressed="false">
+            <span class="ui-scale-value" dir="ltr">85%</span>
+            <span class="ui-scale-hint" data-i18n="settings.scaleTablet">تابلت (Auto)</span>
+          </button>
+          <button class="ui-scale-btn active" type="button" data-scale="1" aria-pressed="true">
+            <span class="ui-scale-value" dir="ltr">100%</span>
+            <span class="ui-scale-hint" data-i18n="settings.scaleStandard">قياسي</span>
+          </button>
+          <button class="ui-scale-btn" type="button" data-scale="1.15" aria-pressed="false">
+            <span class="ui-scale-value" dir="ltr">115%</span>
+            <span class="ui-scale-hint" data-i18n="settings.scaleLarge">موسع</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label" data-i18n="settings.appearanceLabel">المظهر</span>
+        <div class="settings-segmented" role="group" aria-label="Theme">
+          <button id="settings-theme-dark" class="settings-seg-btn active" type="button" aria-pressed="true">
+            <i data-lucide="moon"></i>
+            <span data-i18n="settings.darkTheme">داكن</span>
+          </button>
+          <button id="settings-theme-light" class="settings-seg-btn" type="button" aria-pressed="false">
+            <i data-lucide="sun"></i>
+            <span data-i18n="settings.lightTheme">فاتح</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label" data-i18n="settings.languageLabel">اللغة</span>
+        <div class="settings-segmented" role="group" aria-label="Language">
+          <button id="settings-lang-ar" class="settings-seg-btn active" type="button" aria-pressed="true">عربي</button>
+          <button id="settings-lang-en" class="settings-seg-btn" type="button" aria-pressed="false">English</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <span class="settings-label" data-i18n="settings.quickActionsLabel">إجراءات سريعة</span>
+        <div class="settings-quick-grid">
+          <button id="settings-btn-lightbox" class="settings-quick-btn" type="button">
+            <i data-lucide="layout-grid"></i>
+            <span data-i18n="lightbox.title">منصة تنظيم الشرائح</span>
+          </button>
+          <button id="settings-btn-snapshots" class="settings-quick-btn" type="button">
+            <i data-lucide="history"></i>
+            <span data-i18n="snapshots.title">نقاط الحفظ (Snapshots)</span>
+          </button>
+          <button id="settings-btn-reset-slide" class="settings-quick-btn" type="button">
+            <i data-lucide="rotate-ccw"></i>
+            <span data-i18n="tooltip.resetSlide">مسح شروحات الشريحة</span>
+          </button>
+          <button id="settings-btn-reset-all" class="settings-quick-btn is-danger" type="button">
+            <i data-lucide="trash-2"></i>
+            <span data-i18n="tooltip.resetAll">مسح شروحات الكل</span>
+          </button>
+          <button id="settings-btn-install" class="settings-quick-btn" type="button">
+            <i data-lucide="tablet-smartphone"></i>
+            <span data-i18n="install.title">تثبيت HoodBoard كتطبيق</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

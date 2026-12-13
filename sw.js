@@ -1,5 +1,5 @@
 /* HoodBoard PWA Service Worker — App Shell Offline Support */
-const CACHE_NAME = 'hoodboard-shell-v9';
+const CACHE_NAME = 'hoodboard-shell-v10';
 const APP_SHELL = [
   './',
   './index.html',
@@ -55,16 +55,20 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
+    const cleanUrl = new URL(req.url);
+    cleanUrl.searchParams.delete('v');
+    const cacheKey = cleanUrl.toString();
+
     event.respondWith(
       fetch(req)
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(cacheKey).then((cached) => cached || caches.match(req, { ignoreSearch: true })))
     );
   }
 });
