@@ -81,6 +81,9 @@
     if (HB.slides && typeof HB.slides.init === 'function') {
       HB.slides.init();
     }
+    if (HB.whiteboard && typeof HB.whiteboard.init === 'function') {
+      HB.whiteboard.init();
+    }
     if (HB.projects && typeof HB.projects.init === 'function') {
       HB.projects.init();
     }

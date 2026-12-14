@@ -11,6 +11,7 @@
     {
       id: 'lesson-harakat',
       url: 'lessons/harakat.html',
+      sidebarKey: 'lessons.harakatTitle',
       titleAr: 'الحروف والحركات',
       titleEn: 'Arabic Letters & Harakat',
       descAr: 'الفتحة · الكسرة · الضمة · خطوة أكبر · المقارنة بين الحركات الثلاث',
@@ -22,6 +23,7 @@
     {
       id: 'lesson-madoud',
       url: 'lessons/madoud.html',
+      sidebarKey: 'lessons.madoudTitle',
       titleAr: 'المدود',
       titleEn: 'Arabic Madd (Long Vowels)',
       descAr: 'المد بالألف · المد بالواو · المد بالياء · متشابهات ومقارنات وجمل المصحف',
@@ -29,6 +31,54 @@
       sections: 18,
       cards: 540,
       accent: 'cobalt'
+    },
+    {
+      id: 'lesson-sukoon',
+      url: 'lessons/sukoon.html',
+      sidebarKey: 'lessons.sukoonTitle',
+      titleAr: 'السكون والقلقلة واللام القمرية',
+      titleEn: 'Sukoon, Qalqalah & Lam Qamariyyah',
+      descAr: 'تعريف السكون · تدريبات المقاطع · القلقلة · اللام القمرية · اختبارات تفاعلية',
+      descEn: 'Sukoon Basics · Syllable Blending · Qalqalah · Lam Qamariyyah · Quizzes',
+      slides: 33,
+      kind: 'deck',
+      accent: 'emerald'
+    },
+    {
+      id: 'lesson-shaddah',
+      url: 'lessons/shaddah.html',
+      sidebarKey: 'lessons.shaddahTitle',
+      titleAr: 'الشدّة والغنّة ومدّ العوض',
+      titleEn: 'Shaddah, Ghunnah & Madd Al-Iwad',
+      descAr: 'قاعدة الشدّة · الشدّة مع الحركات الثلاث · النون والميم المشدّدتان · مدّ العوض',
+      descEn: 'Shaddah Rule · Fatha/Kasra/Damma · Noon & Meem Ghunnah · Madd Al-Iwad',
+      slides: 21,
+      kind: 'deck',
+      accent: 'violet'
+    },
+    {
+      id: 'lesson-tanween',
+      url: 'lessons/tanween.html',
+      sidebarKey: 'lessons.tanweenTitle',
+      titleAr: 'التنوين والنون الساكنة',
+      titleEn: 'Tanween & Noon Sakinah',
+      descAr: 'تنوين الفتح والكسر والضم · النون الساكنة · الإظهار الحلقي · الإقلاب · نطق واختبارات',
+      descEn: 'Fath, Kasr & Damm Tanween · Noon Sakinah · Izhar & Iqlab · Audio & Quizzes',
+      slides: 49,
+      kind: 'deck',
+      accent: 'amber'
+    },
+    {
+      id: 'lesson-hamzah-lam',
+      url: 'lessons/hamzah-lam.html',
+      sidebarKey: 'lessons.hamzahLamTitle',
+      titleAr: 'همزة الوصل والقطع · اللام الشمسية والقمرية',
+      titleEn: 'Hamzat Wasl & Qat · Solar & Lunar Lam',
+      descAr: 'همزة الوصل والقطع · اللام الشمسية والقمرية · تظليل تفاعلي للحروف واختبارات',
+      descEn: 'Hamzat Wasl & Qat · Lam Shamsiyyah & Qamariyyah · Letter Highlights & Quizzes',
+      slides: 22,
+      kind: 'deck',
+      accent: 'rose'
     }
   ];
 
@@ -484,14 +534,20 @@
 
     if (filtered.length === 0) return;
 
-    const tags = t('projects.lessonTags')
+    const deckTags = t('projects.deckTags')
+      .split('·')
+      .map(function (part) { return part.trim(); })
+      .filter(Boolean);
+    const lessonTags = t('projects.lessonTags')
       .split('·')
       .map(function (part) { return part.trim(); })
       .filter(Boolean);
 
     filtered.forEach(function (lesson) {
-      const title = lang === 'en' ? lesson.titleEn : lesson.titleAr;
+      const langTitle = lang === 'en' ? lesson.titleEn : lesson.titleAr;
       const desc = lang === 'en' ? lesson.descEn : lesson.descAr;
+      const isDeck = lesson.kind === 'deck';
+      const tags = isDeck ? deckTags : lessonTags;
 
       const card = document.createElement('article');
       card.className = 'lesson-featured-card';
@@ -510,10 +566,12 @@
 
       const metaPill = document.createElement('span');
       metaPill.className = 'lesson-featured-meta-pill';
-      metaPill.textContent = t('projects.lessonMeta', {
-        sections: lesson.sections,
-        cards: lesson.cards
-      });
+      metaPill.textContent = isDeck
+        ? t('projects.deckMeta', { slides: lesson.slides })
+        : t('projects.lessonMeta', {
+          sections: lesson.sections,
+          cards: lesson.cards
+        });
 
       banner.append(badge, metaPill);
 
@@ -522,7 +580,7 @@
 
       const titleEl = document.createElement('h3');
       titleEl.className = 'lesson-featured-title';
-      titleEl.textContent = title;
+      titleEl.textContent = langTitle;
 
       const descEl = document.createElement('p');
       descEl.className = 'lesson-featured-desc';
@@ -562,6 +620,50 @@
       });
 
       grid.appendChild(card);
+    });
+
+    refreshIcons();
+  }
+
+  function renderFilmstripLessons() {
+    const container = $('filmstrip-lessons-list');
+    if (!container) return;
+
+    const lang = HB.state && HB.state.lang === 'en' ? 'en' : 'ar';
+    container.innerHTML = '';
+
+    READY_LESSONS.forEach(function (lesson) {
+      const btn = document.createElement('button');
+      btn.id = 'sidebar-' + lesson.id;
+      btn.className = 'filmstrip-lesson-btn';
+      btn.type = 'button';
+      btn.dataset.lessonId = lesson.id;
+
+      const label = lesson.sidebarKey
+        ? t(lesson.sidebarKey)
+        : (lang === 'en' ? lesson.titleEn : lesson.titleAr);
+      btn.title = label;
+
+      const dot = document.createElement('span');
+      dot.className = 'filmstrip-lesson-dot is-' + (lesson.accent || 'gold');
+
+      const titleSpan = document.createElement('span');
+      titleSpan.className = 'filmstrip-lesson-title';
+      if (lesson.sidebarKey) {
+        titleSpan.setAttribute('data-i18n', lesson.sidebarKey);
+      }
+      titleSpan.textContent = label;
+
+      const arrow = document.createElement('i');
+      arrow.setAttribute('data-lucide', 'arrow-up-left');
+      arrow.className = 'filmstrip-lesson-arrow';
+
+      btn.append(dot, titleSpan, arrow);
+      btn.addEventListener('click', function () {
+        openLesson(lesson);
+      });
+
+      container.appendChild(btn);
     });
 
     refreshIcons();
@@ -753,13 +855,7 @@
       });
     }
 
-    document.querySelectorAll('.filmstrip-lesson-btn[data-lesson-id]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const lid = btn.getAttribute('data-lesson-id');
-        const found = READY_LESSONS.find(function (l) { return l.id === lid; });
-        if (found) openLesson(found);
-      });
-    });
+    renderFilmstripLessons();
 
     window.addEventListener('message', function (e) {
       if (e.data && e.data.type === 'hb:close-lesson') {
@@ -784,6 +880,7 @@
       });
       HB.bus.on('lang:changed', function () {
         syncHeaderAndEmptyBtn();
+        renderFilmstripLessons();
         if (isOpen()) {
           renderFeaturedLessons();
           renderProjectsGrid();
@@ -808,6 +905,7 @@
     openLesson: openLesson,
     closeLesson: closeLesson,
     renderFeaturedLessons: renderFeaturedLessons,
+    renderFilmstripLessons: renderFilmstripLessons,
     renderProjectsGrid: renderProjectsGrid,
     syncHeaderAndEmptyBtn: syncHeaderAndEmptyBtn
   };

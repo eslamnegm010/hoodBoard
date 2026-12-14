@@ -172,7 +172,8 @@
   background: var(--bg-hover);
 }
 
-#export-dropdown {
+#export-dropdown,
+#whiteboard-dropdown {
   position: absolute;
   top: calc(100% + 8px);
   inset-inline-end: 0;
@@ -188,6 +189,115 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* Whiteboard Split Quick-Access Button */
+.whiteboard-split-pill {
+  display: inline-flex;
+  align-items: center;
+  height: calc(32px * var(--ui-scale));
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  background: var(--accent-gold-soft);
+  flex-shrink: 0;
+}
+
+.whiteboard-main-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding-inline: calc(9px * var(--ui-scale));
+  border-start-start-radius: calc(var(--radius-sm) - 1px);
+  border-end-start-radius: calc(var(--radius-sm) - 1px);
+  color: var(--accent-gold);
+  font-size: calc(12px * var(--ui-scale));
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.whiteboard-main-btn .lucide {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.whiteboard-main-btn:hover {
+  background: var(--accent-gold);
+  color: #0B0D11;
+}
+
+.whiteboard-caret-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(22px * var(--ui-scale));
+  height: 100%;
+  border-start-end-radius: calc(var(--radius-sm) - 1px);
+  border-end-end-radius: calc(var(--radius-sm) - 1px);
+  color: var(--accent-gold);
+  border-inline-start: 1px solid rgba(212, 175, 55, 0.28);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.whiteboard-caret-btn .lucide {
+  width: 13px;
+  height: 13px;
+}
+
+.whiteboard-caret-btn:hover {
+  background: rgba(212, 175, 55, 0.22);
+  color: var(--text-primary);
+}
+
+.wb-swatch {
+  width: 18px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.wb-swatch-white {
+  background: #FFFFFF;
+}
+
+.wb-swatch-ruled {
+  background: repeating-linear-gradient(to bottom, #FFFDF8 0px, #FFFDF8 3px, #CBD5E1 3px, #CBD5E1 4px);
+}
+
+.wb-swatch-grid {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, #CBD5E1 1px, transparent 1px),
+    linear-gradient(to bottom, #CBD5E1 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+.wb-swatch-dark {
+  background-color: #11151E;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.75px, transparent 0.75px);
+  background-size: 5px 5px;
+}
+
+.panel-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.hb-btn-whiteboard {
+  border-color: rgba(212, 175, 55, 0.42);
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+}
+
+.hb-btn-whiteboard:hover {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #0B0D11;
 }
 
 .dropdown-item {
@@ -349,12 +459,21 @@
   color: var(--accent-gold);
 }
 
+.filmstrip-lessons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
 .filmstrip-lesson-btn {
   display: flex;
   align-items: center;
   gap: 7px;
   width: 100%;
   min-height: 34px;
+  flex-shrink: 0;
   padding: 6px 9px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
@@ -387,6 +506,26 @@
 .filmstrip-lesson-dot.is-cobalt {
   background: var(--accent-cobalt);
   box-shadow: 0 0 0 2px var(--accent-cobalt-soft);
+}
+
+.filmstrip-lesson-dot.is-emerald {
+  background: #10B981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+}
+
+.filmstrip-lesson-dot.is-violet {
+  background: #8B5CF6;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.16);
+}
+
+.filmstrip-lesson-dot.is-amber {
+  background: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
+}
+
+.filmstrip-lesson-dot.is-rose {
+  background: #F43F5E;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.16);
 }
 
 .filmstrip-lesson-title {
@@ -1428,7 +1567,8 @@ body.zen-mode.zen-hud-hidden .zen-hud-restore-btn:active {
     display: none;
   }
 
-  #app-header:has(#export-dropdown:not(.hidden)) {
+  #app-header:has(#export-dropdown:not(.hidden)),
+  #app-header:has(#whiteboard-dropdown:not(.hidden)) {
     overflow: visible;
   }
 

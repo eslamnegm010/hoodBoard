@@ -360,6 +360,22 @@
   border-color: var(--accent-cobalt);
 }
 
+.lesson-featured-card[data-accent="emerald"]:hover {
+  border-color: #10B981;
+}
+
+.lesson-featured-card[data-accent="violet"]:hover {
+  border-color: #8B5CF6;
+}
+
+.lesson-featured-card[data-accent="amber"]:hover {
+  border-color: #F59E0B;
+}
+
+.lesson-featured-card[data-accent="rose"]:hover {
+  border-color: #F43F5E;
+}
+
 .lesson-featured-banner {
   position: relative;
   display: flex;
@@ -379,6 +395,30 @@
     linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(20, 23, 30, 0.35));
 }
 
+.lesson-featured-card[data-accent="emerald"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.24), transparent 62%),
+    linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(20, 23, 30, 0.35));
+}
+
+.lesson-featured-card[data-accent="violet"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.24), transparent 62%),
+    linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(20, 23, 30, 0.35));
+}
+
+.lesson-featured-card[data-accent="amber"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.24), transparent 62%),
+    linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(20, 23, 30, 0.35));
+}
+
+.lesson-featured-card[data-accent="rose"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(244, 63, 94, 0.24), transparent 62%),
+    linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(20, 23, 30, 0.35));
+}
+
 html[data-theme="light"] .lesson-featured-banner {
   background:
     radial-gradient(circle at 15% 20%, rgba(184, 146, 42, 0.2), transparent 62%),
@@ -389,6 +429,30 @@ html[data-theme="light"] .lesson-featured-card[data-accent="cobalt"] .lesson-fea
   background:
     radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.18), transparent 62%),
     linear-gradient(135deg, rgba(37, 99, 235, 0.13), rgba(243, 244, 246, 0.6));
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="emerald"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(5, 150, 105, 0.18), transparent 62%),
+    linear-gradient(135deg, rgba(5, 150, 105, 0.13), rgba(243, 244, 246, 0.6));
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="violet"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.18), transparent 62%),
+    linear-gradient(135deg, rgba(124, 58, 237, 0.13), rgba(243, 244, 246, 0.6));
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="amber"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(217, 119, 6, 0.18), transparent 62%),
+    linear-gradient(135deg, rgba(217, 119, 6, 0.13), rgba(243, 244, 246, 0.6));
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="rose"] .lesson-featured-banner {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(225, 29, 72, 0.18), transparent 62%),
+    linear-gradient(135deg, rgba(225, 29, 72, 0.13), rgba(243, 244, 246, 0.6));
 }
 
 .lesson-featured-badge {
@@ -408,6 +472,54 @@ html[data-theme="light"] .lesson-featured-card[data-accent="cobalt"] .lesson-fea
   background: var(--accent-cobalt-soft);
   border-color: rgba(59, 130, 246, 0.38);
   color: var(--accent-cobalt);
+}
+
+.lesson-featured-card[data-accent="emerald"] .lesson-featured-badge {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #10B981;
+}
+
+.lesson-featured-card[data-accent="violet"] .lesson-featured-badge {
+  background: rgba(139, 92, 246, 0.15);
+  border-color: rgba(139, 92, 246, 0.38);
+  color: #8B5CF6;
+}
+
+.lesson-featured-card[data-accent="amber"] .lesson-featured-badge {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: #F59E0B;
+}
+
+.lesson-featured-card[data-accent="rose"] .lesson-featured-badge {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.38);
+  color: #F43F5E;
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="emerald"] .lesson-featured-badge {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.32);
+  color: #047857;
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="violet"] .lesson-featured-badge {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.32);
+  color: #6D28D9;
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="amber"] .lesson-featured-badge {
+  background: rgba(217, 119, 6, 0.12);
+  border-color: rgba(217, 119, 6, 0.32);
+  color: #B45309;
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="rose"] .lesson-featured-badge {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: rgba(225, 29, 72, 0.32);
+  color: #BE123C;
 }
 
 .lesson-featured-badge .lucide {
@@ -486,6 +598,67 @@ html[data-theme="light"] .lesson-featured-card[data-accent="cobalt"] .lesson-fea
 
 .lesson-featured-card[data-accent="cobalt"] .lesson-featured-open-btn:hover {
   filter: brightness(1.08);
+}
+
+.lesson-featured-card[data-accent="emerald"] .lesson-featured-open-btn {
+  background: #10B981;
+  border-color: #10B981;
+  color: #FFFFFF;
+}
+
+.lesson-featured-card[data-accent="emerald"] .lesson-featured-open-btn:hover {
+  filter: brightness(1.08);
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="emerald"] .lesson-featured-open-btn {
+  background: #059669;
+  border-color: #059669;
+}
+
+.lesson-featured-card[data-accent="violet"] .lesson-featured-open-btn {
+  background: #8B5CF6;
+  border-color: #8B5CF6;
+  color: #FFFFFF;
+}
+
+.lesson-featured-card[data-accent="violet"] .lesson-featured-open-btn:hover {
+  filter: brightness(1.08);
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="violet"] .lesson-featured-open-btn {
+  background: #7C3AED;
+  border-color: #7C3AED;
+}
+
+.lesson-featured-card[data-accent="amber"] .lesson-featured-open-btn {
+  background: #F59E0B;
+  border-color: #F59E0B;
+  color: #0B0D11;
+}
+
+.lesson-featured-card[data-accent="amber"] .lesson-featured-open-btn:hover {
+  filter: brightness(1.08);
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="amber"] .lesson-featured-open-btn {
+  background: #D97706;
+  border-color: #D97706;
+  color: #FFFFFF;
+}
+
+.lesson-featured-card[data-accent="rose"] .lesson-featured-open-btn {
+  background: #F43F5E;
+  border-color: #F43F5E;
+  color: #FFFFFF;
+}
+
+.lesson-featured-card[data-accent="rose"] .lesson-featured-open-btn:hover {
+  filter: brightness(1.08);
+}
+
+html[data-theme="light"] .lesson-featured-card[data-accent="rose"] .lesson-featured-open-btn {
+  background: #E11D48;
+  border-color: #E11D48;
 }
 
 #projects-grid {

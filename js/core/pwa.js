@@ -1,8 +1,8 @@
 (function (HB) {
   'use strict';
 
-  const APP_VERSION = '1.11.0';
-  const APP_BUILD = 11;
+  const APP_VERSION = '1.12.0';
+  const APP_BUILD = 12;
   const CHECK_THROTTLE_MS = 45000;
   const PERIODIC_CHECK_MS = 15 * 60 * 1000;
 

@@ -113,10 +113,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=11" />
-  <link rel="stylesheet" href="css/layout.css?v=11" />
-  <link rel="stylesheet" href="css/controls.css?v=11" />
-  <link rel="stylesheet" href="css/modals.css?v=11" />
+  <link rel="stylesheet" href="css/tokens.css?v=12" />
+  <link rel="stylesheet" href="css/layout.css?v=12" />
+  <link rel="stylesheet" href="css/controls.css?v=12" />
+  <link rel="stylesheet" href="css/modals.css?v=12" />
 
   <!-- Vendor Libraries -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
@@ -125,24 +125,25 @@
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
 
   <!-- HoodBoard Core -->
-  <script defer src="js/core/namespace.js?v=11"></script>
-  <script defer src="js/core/i18n.js?v=11"></script>
-  <script defer src="js/core/storage.js?v=11"></script>
-  <script defer src="js/core/history.js?v=11"></script>
-  <script defer src="js/core/pwa.js?v=11"></script>
+  <script defer src="js/core/namespace.js?v=12"></script>
+  <script defer src="js/core/i18n.js?v=12"></script>
+  <script defer src="js/core/storage.js?v=12"></script>
+  <script defer src="js/core/history.js?v=12"></script>
+  <script defer src="js/core/pwa.js?v=12"></script>
 
   <!-- HoodBoard Studio Engine -->
-  <script defer src="js/studio/overlays.js?v=11"></script>
-  <script defer src="js/studio/canvas-tools.js?v=11"></script>
-  <script defer src="js/studio/canvas-core.js?v=11"></script>
+  <script defer src="js/studio/overlays.js?v=12"></script>
+  <script defer src="js/studio/canvas-tools.js?v=12"></script>
+  <script defer src="js/studio/canvas-core.js?v=12"></script>
 
   <!-- HoodBoard Features & Entrypoint -->
-  <script defer src="js/features/timeline.js?v=11"></script>
-  <script defer src="js/features/pdf-import.js?v=11"></script>
-  <script defer src="js/features/slides.js?v=11"></script>
-  <script defer src="js/features/exporter.js?v=11"></script>
-  <script defer src="js/features/projects.js?v=11"></script>
-  <script defer src="js/app.js?v=11"></script>
+  <script defer src="js/features/timeline.js?v=12"></script>
+  <script defer src="js/features/pdf-import.js?v=12"></script>
+  <script defer src="js/features/slides.js?v=12"></script>
+  <script defer src="js/features/whiteboard.js?v=12"></script>
+  <script defer src="js/features/exporter.js?v=12"></script>
+  <script defer src="js/features/projects.js?v=12"></script>
+  <script defer src="js/app.js?v=12"></script>
 </head>
 <body>
 <!-- Branded Launch Splash Screen -->
@@ -224,6 +225,36 @@
   </div>
 
   <div class="header-cluster">
+    <div class="dropdown-anchor whiteboard-split-anchor">
+      <div class="whiteboard-split-pill" role="group" aria-label="Whiteboard">
+        <button id="btn-add-whiteboard" class="whiteboard-main-btn" type="button" data-tooltip-key="tooltip.whiteboard" data-tooltip-pos="bottom">
+          <i data-lucide="presentation"></i>
+          <span class="seg-label-hide-sm" data-i18n="whiteboard.btn">سبورة بيضاء</span>
+        </button>
+        <button id="btn-whiteboard-menu" class="whiteboard-caret-btn" type="button" data-tooltip-key="tooltip.whiteboardTemplates" data-tooltip-pos="bottom" aria-label="Whiteboard Templates" aria-expanded="false">
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
+      <div id="whiteboard-dropdown" class="hidden" role="menu">
+        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="white">
+          <span class="wb-swatch wb-swatch-white" aria-hidden="true"></span>
+          <span data-i18n="whiteboard.templateWhite">سبورة بيضاء نقية</span>
+        </button>
+        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="ruled">
+          <span class="wb-swatch wb-swatch-ruled" aria-hidden="true"></span>
+          <span data-i18n="whiteboard.templateRuled">صفحة مسطّرة للكتابة</span>
+        </button>
+        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="grid">
+          <span class="wb-swatch wb-swatch-grid" aria-hidden="true"></span>
+          <span data-i18n="whiteboard.templateGrid">شبكة مربعات هندسية</span>
+        </button>
+        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="dark">
+          <span class="wb-swatch wb-swatch-dark" aria-hidden="true"></span>
+          <span data-i18n="whiteboard.templateDark">سبورة داكنة</span>
+        </button>
+      </div>
+    </div>
+
     <div class="dropdown-anchor">
       <button id="btn-export-menu" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.exportMenu" data-tooltip-pos="bottom">
         <i data-lucide="download"></i>
@@ -290,9 +321,14 @@
         <span class="panel-title" data-i18n="filmstrip.title">الشرائح</span>
         <span id="filmstrip-count" class="panel-badge">0</span>
       </div>
-      <button id="btn-add-images-strip" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.addSlides" data-tooltip-pos="bottom" data-tooltip-align="end">
-        <i data-lucide="plus"></i>
-      </button>
+      <div class="panel-header-actions">
+        <button id="btn-add-whiteboard-strip" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.whiteboard" data-tooltip-pos="bottom" data-tooltip-align="end" aria-label="Add Blank Whiteboard">
+          <i data-lucide="presentation"></i>
+        </button>
+        <button id="btn-add-images-strip" class="hb-icon-btn" type="button" data-tooltip-key="tooltip.addSlides" data-tooltip-pos="bottom" data-tooltip-align="end">
+          <i data-lucide="plus"></i>
+        </button>
+      </div>
     </div>
     <div id="filmstrip-list"></div>
     <div id="filmstrip-lessons-footer" class="filmstrip-lessons-footer">
@@ -300,16 +336,7 @@
         <i data-lucide="book-open-check"></i>
         <span data-i18n="projects.featuredLessons">مناهج تفاعلية جاهزة</span>
       </div>
-      <button id="sidebar-lesson-harakat" class="filmstrip-lesson-btn" type="button" data-lesson-id="lesson-harakat">
-        <span class="filmstrip-lesson-dot is-gold"></span>
-        <span class="filmstrip-lesson-title" data-i18n="lessons.harakatTitle">الحروف والحركات</span>
-        <i data-lucide="arrow-up-left" class="filmstrip-lesson-arrow"></i>
-      </button>
-      <button id="sidebar-lesson-madoud" class="filmstrip-lesson-btn" type="button" data-lesson-id="lesson-madoud">
-        <span class="filmstrip-lesson-dot is-cobalt"></span>
-        <span class="filmstrip-lesson-title" data-i18n="lessons.madoudTitle">المدود</span>
-        <i data-lucide="arrow-up-left" class="filmstrip-lesson-arrow"></i>
-      </button>
+      <div id="filmstrip-lessons-list" class="filmstrip-lessons-list"></div>
     </div>
   </aside>
 
@@ -332,6 +359,10 @@
           <button id="btn-upload-empty" class="hb-btn hb-btn-primary" type="button">
             <i data-lucide="upload"></i>
             <span data-i18n="empty.uploadBtn">رفع صور أو ملف PDF</span>
+          </button>
+          <button id="btn-open-whiteboard-empty" class="hb-btn hb-btn-whiteboard" type="button">
+            <i data-lucide="presentation"></i>
+            <span data-i18n="whiteboard.openBtn">سبورة بيضاء فارغة</span>
           </button>
           <button id="btn-load-demo" class="hb-btn" type="button">
             <i data-lucide="sparkles"></i>
@@ -811,6 +842,9 @@
   <button id="zen-btn-tools" class="stage-mini-btn active" type="button" data-tooltip-key="tooltip.zenToggleTools" aria-pressed="true">
     <i data-lucide="pen-tool"></i>
   </button>
+  <button id="zen-btn-add-whiteboard" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.whiteboard" aria-label="Add Blank Whiteboard">
+    <i data-lucide="presentation"></i>
+  </button>
   <span class="stage-pill-sep"></span>
   <button id="zen-btn-fullscreen" class="stage-mini-btn" type="button" data-tooltip-key="tooltip.fullscreen">
     <i data-lucide="maximize"></i>
@@ -1073,7 +1107,7 @@
         <div class="settings-update-row">
           <div class="settings-version-meta">
             <span class="settings-version-label" data-i18n="update.versionLabel">الإصدار الحالي</span>
-            <span id="settings-app-version" class="settings-version-badge" dir="ltr">v1.11.0</span>
+            <span id="settings-app-version" class="settings-version-badge" dir="ltr">v1.12.0</span>
           </div>
           <button id="settings-btn-check-update" class="hb-btn settings-check-update-btn" type="button">
             <i data-lucide="refresh-cw"></i>

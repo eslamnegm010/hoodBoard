@@ -1,7 +1,7 @@
 {
-  "version": "1.11.0",
-  "build": 11,
-  "updatedAt": "2026-12-13",
-  "notesAr": "نظام تنبيهات التحديث المباشر داخل التطبيق مع زر فحص التحديثات",
-  "notesEn": "In-app live update notifications and manual update checker"
+  "version": "1.12.0",
+  "build": 12,
+  "updatedAt": "2026-12-15",
+  "notesAr": "4 مناهج تفاعلية جديدة (السكون، الشدّة، التنوين، همزة الوصل واللام) + زر سبورة بيضاء فوري من الشريط",
+  "notesEn": "4 new interactive slide-deck lessons + instant Whiteboard & paper templates in header"
 }
