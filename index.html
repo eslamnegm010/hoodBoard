@@ -113,10 +113,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="css/tokens.css?v=12" />
-  <link rel="stylesheet" href="css/layout.css?v=12" />
-  <link rel="stylesheet" href="css/controls.css?v=12" />
-  <link rel="stylesheet" href="css/modals.css?v=12" />
+  <link rel="stylesheet" href="css/tokens.css?v=13" />
+  <link rel="stylesheet" href="css/layout.css?v=13" />
+  <link rel="stylesheet" href="css/controls.css?v=13" />
+  <link rel="stylesheet" href="css/modals.css?v=13" />
 
   <!-- Vendor Libraries -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js" crossorigin="anonymous"></script>
@@ -125,25 +125,25 @@
   <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" crossorigin="anonymous"></script>
 
   <!-- HoodBoard Core -->
-  <script defer src="js/core/namespace.js?v=12"></script>
-  <script defer src="js/core/i18n.js?v=12"></script>
-  <script defer src="js/core/storage.js?v=12"></script>
-  <script defer src="js/core/history.js?v=12"></script>
-  <script defer src="js/core/pwa.js?v=12"></script>
+  <script defer src="js/core/namespace.js?v=13"></script>
+  <script defer src="js/core/i18n.js?v=13"></script>
+  <script defer src="js/core/storage.js?v=13"></script>
+  <script defer src="js/core/history.js?v=13"></script>
+  <script defer src="js/core/pwa.js?v=13"></script>
 
   <!-- HoodBoard Studio Engine -->
-  <script defer src="js/studio/overlays.js?v=12"></script>
-  <script defer src="js/studio/canvas-tools.js?v=12"></script>
-  <script defer src="js/studio/canvas-core.js?v=12"></script>
+  <script defer src="js/studio/overlays.js?v=13"></script>
+  <script defer src="js/studio/canvas-tools.js?v=13"></script>
+  <script defer src="js/studio/canvas-core.js?v=13"></script>
 
   <!-- HoodBoard Features & Entrypoint -->
-  <script defer src="js/features/timeline.js?v=12"></script>
-  <script defer src="js/features/pdf-import.js?v=12"></script>
-  <script defer src="js/features/slides.js?v=12"></script>
-  <script defer src="js/features/whiteboard.js?v=12"></script>
-  <script defer src="js/features/exporter.js?v=12"></script>
-  <script defer src="js/features/projects.js?v=12"></script>
-  <script defer src="js/app.js?v=12"></script>
+  <script defer src="js/features/timeline.js?v=13"></script>
+  <script defer src="js/features/pdf-import.js?v=13"></script>
+  <script defer src="js/features/slides.js?v=13"></script>
+  <script defer src="js/features/whiteboard.js?v=13"></script>
+  <script defer src="js/features/exporter.js?v=13"></script>
+  <script defer src="js/features/projects.js?v=13"></script>
+  <script defer src="js/app.js?v=13"></script>
 </head>
 <body>
 <!-- Branded Launch Splash Screen -->
@@ -229,29 +229,54 @@
       <div class="whiteboard-split-pill" role="group" aria-label="Whiteboard">
         <button id="btn-add-whiteboard" class="whiteboard-main-btn" type="button" data-tooltip-key="tooltip.whiteboard" data-tooltip-pos="bottom">
           <i data-lucide="presentation"></i>
-          <span class="seg-label-hide-sm" data-i18n="whiteboard.btn">سبورة بيضاء</span>
+          <span class="seg-label-hide-sm" data-i18n="whiteboard.btn">سبورة</span>
+          <span id="btn-whiteboard-color-dot" class="wb-active-dot" aria-hidden="true"></span>
         </button>
-        <button id="btn-whiteboard-menu" class="whiteboard-caret-btn" type="button" data-tooltip-key="tooltip.whiteboardTemplates" data-tooltip-pos="bottom" aria-label="Whiteboard Templates" aria-expanded="false">
+        <button id="btn-whiteboard-menu" class="whiteboard-caret-btn" type="button" data-tooltip-key="tooltip.whiteboardTemplates" data-tooltip-pos="bottom" aria-label="Whiteboard Colors & Templates" aria-expanded="false">
           <i data-lucide="chevron-down"></i>
         </button>
       </div>
       <div id="whiteboard-dropdown" class="hidden" role="menu">
-        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="white">
-          <span class="wb-swatch wb-swatch-white" aria-hidden="true"></span>
-          <span data-i18n="whiteboard.templateWhite">سبورة بيضاء نقية</span>
-        </button>
-        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="ruled">
-          <span class="wb-swatch wb-swatch-ruled" aria-hidden="true"></span>
-          <span data-i18n="whiteboard.templateRuled">صفحة مسطّرة للكتابة</span>
-        </button>
-        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="grid">
-          <span class="wb-swatch wb-swatch-grid" aria-hidden="true"></span>
-          <span data-i18n="whiteboard.templateGrid">شبكة مربعات هندسية</span>
-        </button>
-        <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="dark">
-          <span class="wb-swatch wb-swatch-dark" aria-hidden="true"></span>
-          <span data-i18n="whiteboard.templateDark">سبورة داكنة</span>
-        </button>
+        <div class="wb-dropdown-section">
+          <span class="wb-dropdown-heading" data-i18n="whiteboard.colorHeading">لون السبورة</span>
+          <div class="wb-color-grid" role="group" aria-label="Board Background Color">
+            <button class="wb-color-swatch active" type="button" data-board-color="#FFFFFF" style="background:#FFFFFF" title="White" aria-label="White Board"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#090B10" style="background:#090B10" title="Black" aria-label="Black Board"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#11151E" style="background:#11151E" title="Slate Dark" aria-label="Slate Dark Board"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#143326" style="background:#143326" title="Chalkboard Green" aria-label="Chalkboard Green"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#FAF6EE" style="background:#FAF6EE" title="Warm Cream" aria-label="Warm Cream Paper"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#EFF6FF" style="background:#EFF6FF" title="Soft Sky" aria-label="Soft Sky Board"></button>
+            <button class="wb-color-swatch" type="button" data-board-color="#ECFDF5" style="background:#ECFDF5" title="Soft Mint" aria-label="Soft Mint Board"></button>
+            <label class="wb-custom-color-wrap" data-tooltip-key="whiteboard.customColor" data-tooltip-pos="bottom" aria-label="Custom Board Color">
+              <input id="wb-custom-color-input" type="color" value="#FFFFFF" aria-label="Custom Board Color" />
+              <i data-lucide="pipette"></i>
+            </label>
+          </div>
+        </div>
+        <div class="dropdown-sep"></div>
+        <div class="wb-dropdown-section">
+          <span class="wb-dropdown-heading" data-i18n="whiteboard.templatesHeading">إضافة صفحة جديدة</span>
+          <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="solid" data-board-color="#FFFFFF">
+            <span class="wb-swatch wb-swatch-white" aria-hidden="true"></span>
+            <span data-i18n="whiteboard.templateWhite">سبورة بيضاء سادة</span>
+          </button>
+          <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="solid" data-board-color="#090B10">
+            <span class="wb-swatch wb-swatch-black" aria-hidden="true"></span>
+            <span data-i18n="whiteboard.templateBlackQuick">سبورة سوداء سادة</span>
+          </button>
+          <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="ruled">
+            <span class="wb-swatch wb-swatch-ruled" aria-hidden="true"></span>
+            <span data-i18n="whiteboard.templateRuled">صفحة مسطّرة للكتابة</span>
+          </button>
+          <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="grid">
+            <span class="wb-swatch wb-swatch-grid" aria-hidden="true"></span>
+            <span data-i18n="whiteboard.templateGrid">شبكة مربعات هندسية</span>
+          </button>
+          <button class="dropdown-item wb-template-item" type="button" role="menuitem" data-board-template="dots">
+            <span class="wb-swatch wb-swatch-dots" aria-hidden="true"></span>
+            <span data-i18n="whiteboard.templateDots">سبورة منقّطة</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -405,6 +430,19 @@
             <i data-lucide="zoom-in"></i>
           </button>
           <button id="btn-zoom-fit" type="button" data-tooltip-key="tooltip.zoomFit" data-tooltip-pos="bottom" data-i18n="stage.fit">ملاءمة</button>
+        </div>
+        <span id="stage-board-bg-sep" class="stage-pill-sep hidden"></span>
+        <div id="stage-board-bg-group" class="stage-pill-group stage-board-bg-group hidden" role="group" aria-label="Board Color" data-tooltip-key="tooltip.boardColor" data-tooltip-pos="bottom">
+          <button class="stage-bg-dot active" type="button" data-board-color="#FFFFFF" style="background:#FFFFFF" aria-label="White Board"></button>
+          <button class="stage-bg-dot" type="button" data-board-color="#090B10" style="background:#090B10" aria-label="Black Board"></button>
+          <button class="stage-bg-dot" type="button" data-board-color="#143326" style="background:#143326" aria-label="Chalkboard Green"></button>
+          <button class="stage-bg-dot" type="button" data-board-color="#FAF6EE" style="background:#FAF6EE" aria-label="Warm Cream Board"></button>
+          <button class="stage-bg-dot" type="button" data-board-color="#11151E" style="background:#11151E" aria-label="Slate Dark Board"></button>
+          <button class="stage-bg-dot" type="button" data-board-color="#EFF6FF" style="background:#EFF6FF" aria-label="Soft Sky Board"></button>
+          <label class="stage-bg-custom-wrap" aria-label="Custom Board Color">
+            <input id="stage-board-color-picker" type="color" value="#FFFFFF" aria-label="Custom Board Color" />
+            <i data-lucide="palette"></i>
+          </label>
         </div>
       </div>
 
@@ -1107,7 +1145,7 @@
         <div class="settings-update-row">
           <div class="settings-version-meta">
             <span class="settings-version-label" data-i18n="update.versionLabel">الإصدار الحالي</span>
-            <span id="settings-app-version" class="settings-version-badge" dir="ltr">v1.12.0</span>
+            <span id="settings-app-version" class="settings-version-badge" dir="ltr">v1.13.0</span>
           </div>
           <button id="settings-btn-check-update" class="hb-btn settings-check-update-btn" type="button">
             <i data-lucide="refresh-cw"></i>

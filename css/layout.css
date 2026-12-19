@@ -252,6 +252,93 @@
   color: var(--text-primary);
 }
 
+.wb-active-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid rgba(212, 175, 55, 0.85);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.wb-dropdown-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 2px 4px;
+}
+
+.wb-dropdown-heading {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-inline: 6px;
+  letter-spacing: 0.02em;
+}
+
+.wb-color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 4px 4px;
+}
+
+.wb-color-swatch {
+  width: 100%;
+  height: 26px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  transition: transform 0.13s ease, border-color 0.13s ease, box-shadow 0.13s ease;
+}
+
+.wb-color-swatch:hover {
+  transform: scale(1.06);
+  border-color: var(--accent-gold);
+}
+
+.wb-color-swatch.active {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.38);
+}
+
+.wb-custom-color-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 26px;
+  border-radius: 7px;
+  border: 1.5px dashed var(--border-strong);
+  background: conic-gradient(from 0deg, #EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6, #EF4444);
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.13s ease, border-color 0.13s ease;
+}
+
+.wb-custom-color-wrap:hover {
+  transform: scale(1.06);
+  border-color: var(--accent-gold);
+}
+
+.wb-custom-color-wrap .lucide {
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+.wb-custom-color-wrap input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 .wb-swatch {
   width: 18px;
   height: 14px;
@@ -264,21 +351,32 @@
   background: #FFFFFF;
 }
 
+.wb-swatch-black {
+  background: #090B10;
+}
+
 .wb-swatch-ruled {
-  background: repeating-linear-gradient(to bottom, #FFFDF8 0px, #FFFDF8 3px, #CBD5E1 3px, #CBD5E1 4px);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--wb-preview-bg, #FFFDF8) 0px,
+    var(--wb-preview-bg, #FFFDF8) 3px,
+    var(--wb-preview-line, #CBD5E1) 3px,
+    var(--wb-preview-line, #CBD5E1) 4px
+  );
 }
 
 .wb-swatch-grid {
-  background-color: #FFFFFF;
+  background-color: var(--wb-preview-bg, #FFFFFF);
   background-image:
-    linear-gradient(to right, #CBD5E1 1px, transparent 1px),
-    linear-gradient(to bottom, #CBD5E1 1px, transparent 1px);
+    linear-gradient(to right, var(--wb-preview-line, #CBD5E1) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--wb-preview-line, #CBD5E1) 1px, transparent 1px);
   background-size: 5px 5px;
 }
 
+.wb-swatch-dots,
 .wb-swatch-dark {
-  background-color: #11151E;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.75px, transparent 0.75px);
+  background-color: var(--wb-preview-bg, #11151E);
+  background-image: radial-gradient(var(--wb-preview-line, rgba(255, 255, 255, 0.35)) 0.8px, transparent 0.8px);
   background-size: 5px 5px;
 }
 

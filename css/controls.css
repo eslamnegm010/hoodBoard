@@ -84,6 +84,78 @@ html[dir="rtl"] #stage-controls-top {
   border-color: var(--accent-gold);
 }
 
+.stage-board-bg-group {
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.stage-bg-dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.stage-bg-dot:hover {
+  transform: scale(1.16);
+  border-color: var(--accent-gold);
+}
+
+.stage-bg-dot.active {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.42);
+  transform: scale(1.08);
+}
+
+.stage-bg-custom-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.stage-bg-custom-wrap:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  transform: scale(1.08);
+}
+
+.stage-bg-custom-wrap .lucide {
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.stage-bg-custom-wrap input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  #stage-controls-top {
+    max-width: calc(100% - 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: var(--radius-md);
+  }
+}
+
 /* ==========================================================================
    Timeline Replay Bar (#timeline-bar)
    ========================================================================== */
