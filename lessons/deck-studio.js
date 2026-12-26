@@ -1920,6 +1920,37 @@
         applyTheme(e.data.theme);
       }
     });
+
+    /* Step-by-step Back button handler for parent HoodBoard PWA */
+    window.__hbHandleBack = function () {
+      if (state.spotlightOpen) {
+        closeSpotlight();
+        return true;
+      }
+      if (state.mapOpen || state.notesOpen) {
+        closeDrawers();
+        return true;
+      }
+      if (state.drawActive) {
+        setDrawActive(false);
+        return true;
+      }
+      if (state.spotlightMode) {
+        setSpotlightMode(false);
+        return true;
+      }
+      if (state.zen) {
+        state.zen = false;
+        if (dom.bar) dom.bar.classList.remove('hbds-hidden');
+        if (dom.zenRestore) dom.zenRestore.classList.add('hbds-hidden');
+        return true;
+      }
+      if (state.currentSlide > 0) {
+        jumpToSlide(state.currentSlide - 1);
+        return true;
+      }
+      return false;
+    };
   }
 
   /* Initialization */

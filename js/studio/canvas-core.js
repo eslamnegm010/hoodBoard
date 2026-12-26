@@ -30,6 +30,9 @@
   let wasDrawingBeforeMultiTouch = false;
   let pinchState = null;
   let pinchRafPending = false;
+  let committedZoom = 1;
+  let lastViewportInnerW = 0;
+  let lastViewportInnerH = 0;
   let singleTouchStart = null;
   let tapGesture = null;
 
@@ -124,10 +127,58 @@
   // Layout, Zoom & Pan
   // =========================================================================
 
-  function applyStackTransform() {
+  function getViewportMetrics() {
+    if (!viewportEl) {
+      const w = window.innerWidth || 800;
+      const h = window.innerHeight || 600;
+      return {
+        vw: w,
+        vh: h,
+        padLeft: 16,
+        padRight: 16,
+        padTop: 16,
+        padBottom: 16,
+        innerW: Math.max(120, w - 32),
+        innerH: Math.max(120, h - 32),
+        centerX: w / 2,
+        centerY: h / 2
+      };
+    }
+
+    const rect = viewportEl.getBoundingClientRect();
+    const cs = window.getComputedStyle ? window.getComputedStyle(viewportEl) : null;
+    const padLeft = cs ? (parseFloat(cs.paddingLeft) || 0) : 0;
+    const padRight = cs ? (parseFloat(cs.paddingRight) || 0) : 0;
+    const padTop = cs ? (parseFloat(cs.paddingTop) || 0) : 0;
+    const padBottom = cs ? (parseFloat(cs.paddingBottom) || 0) : 0;
+
+    const vw = viewportEl.clientWidth || rect.width || window.innerWidth || 800;
+    const vh = viewportEl.clientHeight || rect.height || window.innerHeight || 600;
+    const innerW = Math.max(120, vw - padLeft - padRight);
+    const innerH = Math.max(120, vh - padTop - padBottom);
+
+    return {
+      vw: vw,
+      vh: vh,
+      padLeft: padLeft,
+      padRight: padRight,
+      padTop: padTop,
+      padBottom: padBottom,
+      innerW: innerW,
+      innerH: innerH,
+      centerX: rect.left + padLeft + innerW / 2,
+      centerY: rect.top + padTop + innerH / 2
+    };
+  }
+
+  function applyStackTransform(liveScale) {
     if (!stackEl) return;
     const pan = HB.state.pan || { x: 0, y: 0 };
-    stackEl.style.transform = 'translate3d(' + pan.x + 'px, ' + pan.y + 'px, 0)';
+    if (typeof liveScale === 'number' && Math.abs(liveScale - 1) > 0.0005) {
+      stackEl.style.transform = 'translate3d(' + pan.x + 'px, ' + pan.y + 'px, 0) scale(' + liveScale + ')';
+    } else {
+      stackEl.style.transform = 'translate3d(' + pan.x + 'px, ' + pan.y + 'px, 0)';
+    }
   }
 
   function updateZoomLabel() {
@@ -140,16 +191,14 @@
   function fitAndResizeCanvas() {
     if (!canvas || !viewportEl || !stackEl) return;
 
-    const vw = viewportEl.clientWidth || window.innerWidth || 800;
-    const vh = viewportEl.clientHeight || window.innerHeight || 600;
-    const padX = vw < 640 ? 24 : 48;
-    const padY = vh < 640 ? 24 : 48;
-    const availW = Math.max(120, vw - padX);
-    const availH = Math.max(120, vh - padY);
+    const metrics = getViewportMetrics();
+    lastViewportInnerW = metrics.innerW;
+    lastViewportInnerH = metrics.innerH;
 
-    fitScale = Math.min(availW / baseW, availH / baseH);
+    fitScale = Math.min(metrics.innerW / baseW, metrics.innerH / baseH);
     const zoom = clamp(HB.state.zoom || 1, MIN_ZOOM, MAX_ZOOM);
     HB.state.zoom = zoom;
+    committedZoom = zoom;
 
     const totalZoom = fitScale * zoom;
     const displayW = Math.max(1, Math.round(baseW * totalZoom));
@@ -167,7 +216,7 @@
       HB._studio.overlays.resizeLaserOverlay(displayW, displayH);
     }
 
-    applyStackTransform();
+    applyStackTransform(1);
     updateZoomLabel();
 
     if (HB._studio.overlays && typeof HB._studio.overlays.updateSpotlightDOM === 'function') {
@@ -400,11 +449,9 @@
       const newZoom = clamp(oldZoom * factor, MIN_ZOOM, MAX_ZOOM);
       if (newZoom === oldZoom) return;
 
-      const rect = viewportEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const mx = e.clientX - cx;
-      const my = e.clientY - cy;
+      const metrics = getViewportMetrics();
+      const mx = e.clientX - metrics.centerX;
+      const my = e.clientY - metrics.centerY;
       const pan = HB.state.pan || { x: 0, y: 0 };
       const ratio = newZoom / oldZoom;
 
@@ -542,11 +589,18 @@
       }
     });
 
-    // Resize handling
+    // Resize handling (only refit when viewport dimensions truly changed and not actively pinching)
     const debouncedResize = debounce(() => {
-      if (HB.state.viewMode === 'focus' && (HB.state.slides || []).length > 0) {
-        fitAndResizeCanvas();
+      if (pinchState) return;
+      if (HB.state.viewMode !== 'focus' || (HB.state.slides || []).length === 0) return;
+      const metrics = getViewportMetrics();
+      if (
+        Math.abs(metrics.innerW - lastViewportInnerW) < 2 &&
+        Math.abs(metrics.innerH - lastViewportInnerH) < 2
+      ) {
+        return;
       }
+      fitAndResizeCanvas();
     }, 60);
 
     window.addEventListener('resize', debouncedResize);
@@ -593,13 +647,28 @@
     canvas.isDrawingMode = isBrush;
   }
 
-  function schedulePinchResize() {
+  function schedulePinchFrame() {
     if (pinchRafPending) return;
     pinchRafPending = true;
     requestAnimationFrame(() => {
       pinchRafPending = false;
-      fitAndResizeCanvas();
+      if (!pinchState) return;
+      const baseCommitted = committedZoom || 1;
+      const liveScale = (HB.state.zoom || 1) / baseCommitted;
+      applyStackTransform(liveScale);
+      updateZoomLabel();
     });
+  }
+
+  function commitPinchZoom() {
+    if (!pinchState) return;
+    const hadZoomOrPanChange = pinchState.changed;
+    pinchState = null;
+    if (hadZoomOrPanChange) {
+      fitAndResizeCanvas();
+    } else {
+      applyStackTransform(1);
+    }
   }
 
   function initPinchState(touches) {
@@ -611,9 +680,7 @@
     const midY = (t0.clientY + t1.clientY) / 2;
     const startPanX = (HB.state.pan && HB.state.pan.x) || 0;
     const startPanY = (HB.state.pan && HB.state.pan.y) || 0;
-    const stackRect = stackEl.getBoundingClientRect();
-    const originX = stackRect.left + stackRect.width / 2 - startPanX;
-    const originY = stackRect.top + stackRect.height / 2 - startPanY;
+    const metrics = getViewportMetrics();
 
     pinchState = {
       startDist: dist,
@@ -622,8 +689,9 @@
       startPanY: startPanY,
       startMidX: midX,
       startMidY: midY,
-      originX: originX,
-      originY: originY
+      originX: metrics.centerX,
+      originY: metrics.centerY,
+      changed: false
     };
   }
 
@@ -755,8 +823,9 @@
             x: Math.round(curMidX - pinchState.originX - (startOffsetX - pinchState.startPanX) * ratio),
             y: Math.round(curMidY - pinchState.originY - (startOffsetY - pinchState.startPanY) * ratio)
           };
+          pinchState.changed = true;
 
-          schedulePinchResize();
+          schedulePinchFrame();
         }
       }
     }, { passive: false });
@@ -768,8 +837,8 @@
         validateTapMovement(e.changedTouches);
       }
 
-      if (e.touches.length < 2) {
-        pinchState = null;
+      if (e.touches.length < 2 && pinchState) {
+        commitPinchZoom();
       }
 
       if (e.touches.length === 0) {
@@ -779,7 +848,7 @@
         tapGesture = null;
         singleTouchStart = null;
         isMultiTouchActive = false;
-        pinchState = null;
+        commitPinchZoom();
 
         restoreDrawingModeAfterMultiTouch();
 
@@ -1071,8 +1140,18 @@
     window.addEventListener('orientationchange', handleOrientationRefit);
     if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
       window.visualViewport.addEventListener('resize', () => {
+        if (pinchState) return;
         if (HB.state.viewMode === 'focus' && (HB.state.slides || []).length > 0) {
-          requestAnimationFrame(fitAndResizeCanvas);
+          requestAnimationFrame(() => {
+            if (pinchState) return;
+            const metrics = getViewportMetrics();
+            if (
+              Math.abs(metrics.innerW - lastViewportInnerW) >= 2 ||
+              Math.abs(metrics.innerH - lastViewportInnerH) >= 2
+            ) {
+              fitAndResizeCanvas();
+            }
+          });
         }
       });
     }

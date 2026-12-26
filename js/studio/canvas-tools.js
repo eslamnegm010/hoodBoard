@@ -2713,26 +2713,6 @@
       });
     }
 
-    // Stage zoom buttons
-    const btnZoomOut = document.getElementById('btn-zoom-out');
-    const btnZoomIn = document.getElementById('btn-zoom-in');
-    const btnZoomFit = document.getElementById('btn-zoom-fit');
-    if (btnZoomOut) {
-      btnZoomOut.addEventListener('click', () => {
-        if (HB.canvas && HB.canvas.setZoom) HB.canvas.setZoom((HB.state.zoom || 1) / 1.2);
-      });
-    }
-    if (btnZoomIn) {
-      btnZoomIn.addEventListener('click', () => {
-        if (HB.canvas && HB.canvas.setZoom) HB.canvas.setZoom((HB.state.zoom || 1) * 1.2);
-      });
-    }
-    if (btnZoomFit) {
-      btnZoomFit.addEventListener('click', () => {
-        if (HB.canvas && HB.canvas.fitToScreen) HB.canvas.fitToScreen();
-      });
-    }
-
     updateShapesPopoverButtonIcon(HB.state.toolOptions.activeShape || 'rect');
     renderRecentColors();
   }

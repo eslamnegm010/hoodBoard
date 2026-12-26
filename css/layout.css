@@ -1008,9 +1008,8 @@ html[dir="ltr"] .filmstrip-lesson-arrow {
   flex: 1;
   width: 100%;
   height: 100%;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
+  overflow: hidden;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1025,6 +1024,8 @@ html[dir="ltr"] .filmstrip-lesson-arrow {
   background: #0B0D12;
   overflow: hidden;
   touch-action: none;
+  transform-origin: center center;
+  will-change: transform;
   transition: box-shadow 0.25s ease;
 }
 
@@ -1648,7 +1649,13 @@ body.zen-mode.zen-hud-hidden .zen-hud-restore-btn:active {
   }
 
   #canvas-viewport {
-    padding: 58px 16px 148px 16px;
+    padding: 54px 16px 136px 16px;
+  }
+}
+
+@media (max-height: 620px) {
+  #canvas-viewport {
+    padding: 48px 12px 116px 12px;
   }
 }
 

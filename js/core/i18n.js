@@ -353,7 +353,8 @@
       'whiteboard.colorChangedToast': 'تم تغيير لون السبورة مع الحفاظ على رسوماتك',
       'tooltip.whiteboard': 'إضافة سبورة فارغة باللون المختار',
       'tooltip.whiteboardTemplates': 'اختيار لون السبورة (أبيض / أسود / ألوان) أو نوع التخطيط',
-      'tooltip.boardColor': 'تغيير لون خلفية السبورة الحالية'
+      'tooltip.boardColor': 'تغيير لون خلفية السبورة الحالية',
+      'nav.pressBackAgainToExit': 'اضغط رجوع مرة أخرى للخروج من HoodBoard'
     },
     en: {
       'app.brand': 'HoodBoard',
@@ -705,7 +706,8 @@
       'whiteboard.colorChangedToast': 'Board color updated — annotations preserved',
       'tooltip.whiteboard': 'Insert a blank board in the active color',
       'tooltip.whiteboardTemplates': 'Choose board color (White / Black / Custom) or paper style',
-      'tooltip.boardColor': 'Change current board background color'
+      'tooltip.boardColor': 'Change current board background color',
+      'nav.pressBackAgainToExit': 'Press Back again to exit HoodBoard'
     }
   };
 

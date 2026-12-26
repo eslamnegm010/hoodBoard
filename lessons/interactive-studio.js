@@ -1957,6 +1957,34 @@
     if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
       document.fonts.ready.then(fitAll);
     }
+
+    /* Step-by-step Back button handler for parent HoodBoard PWA */
+    window.__hbHandleBack = function () {
+      if (spotlight && spotlight.open) {
+        closeSpotlight();
+        return true;
+      }
+      var noteModal = document.getElementById('modal');
+      if (noteModal && noteModal.classList.contains('open')) {
+        closeNoteModal();
+        return true;
+      }
+      var notesPanel = document.getElementById('notes-panel');
+      if (notesPanel && notesPanel.classList.contains('open')) {
+        closeNotesPanel();
+        return true;
+      }
+      if (state.drawActive) {
+        var drawBtn = document.getElementById('hb-draw-toggle');
+        if (drawBtn) drawBtn.click();
+        return true;
+      }
+      if (state.zen) {
+        applyZenMode(false);
+        return true;
+      }
+      return false;
+    };
   }
 
   if (document.readyState === 'loading') {

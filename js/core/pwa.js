@@ -1,8 +1,8 @@
 (function (HB) {
   'use strict';
 
-  const APP_VERSION = '1.13.0';
-  const APP_BUILD = 13;
+  const APP_VERSION = '1.14.0';
+  const APP_BUILD = 14;
   const CHECK_THROTTLE_MS = 45000;
   const PERIODIC_CHECK_MS = 15 * 60 * 1000;
 
@@ -15,6 +15,11 @@
   let isChecking = false;
   let isApplying = false;
   let lastCheckAt = 0;
+  let backGuardArmed = false;
+  let lastRootBackAt = 0;
+  let allowNativeExit = false;
+
+  const DOUBLE_BACK_EXIT_MS = 2200;
 
   function $(id) {
     return document.getElementById(id);
@@ -365,11 +370,231 @@
       });
   }
 
+  function isVisibleEl(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+    return true;
+  }
+
+  function closeVisibleDropdownsOrPopovers() {
+    let closedAny = false;
+    const ids = [
+      'whiteboard-dropdown',
+      'export-dropdown',
+      'popover-colors',
+      'popover-shapes',
+      'popover-stamps',
+      'popover-speed'
+    ];
+    ids.forEach((id) => {
+      const el = $(id);
+      if (isVisibleEl(el)) {
+        el.classList.add('hidden');
+        el.setAttribute('aria-hidden', 'true');
+        closedAny = true;
+      }
+    });
+    if (closedAny) {
+      const wbBtn = $('btn-whiteboard-menu');
+      if (wbBtn) wbBtn.setAttribute('aria-expanded', 'false');
+      const expBtn = $('btn-export-menu');
+      if (expBtn) expBtn.setAttribute('aria-expanded', 'false');
+    }
+    return closedAny;
+  }
+
+  function handleBackStep() {
+    // 1. Confirmation dialog
+    const confirmModal = $('modal-confirm');
+    if (isVisibleEl(confirmModal)) {
+      const cancelBtn = $('btn-confirm-cancel') || $('btn-confirm-close');
+      if (cancelBtn) cancelBtn.click();
+      return true;
+    }
+
+    // 2. Open studio modals
+    const settingsModal = $('modal-settings');
+    if (isVisibleEl(settingsModal)) {
+      const closeBtn = $('btn-settings-close');
+      if (closeBtn) closeBtn.click();
+      return true;
+    }
+
+    const installModal = $('modal-install');
+    if (isVisibleEl(installModal)) {
+      closeInstallModal();
+      return true;
+    }
+
+    const snapshotsModal = $('modal-snapshots');
+    if (isVisibleEl(snapshotsModal)) {
+      const closeBtn = $('btn-snapshots-close');
+      if (closeBtn) closeBtn.click();
+      return true;
+    }
+
+    const lightboxModal = $('modal-lightbox');
+    if (isVisibleEl(lightboxModal)) {
+      const closeBtn = $('btn-lightbox-close');
+      if (closeBtn) closeBtn.click();
+      return true;
+    }
+
+    const projectsModal = $('modal-projects');
+    if (isVisibleEl(projectsModal)) {
+      if (HB.projects && typeof HB.projects.closeModal === 'function') {
+        HB.projects.closeModal();
+      } else {
+        const closeBtn = $('btn-projects-close');
+        if (closeBtn) closeBtn.click();
+      }
+      return true;
+    }
+
+    // 3. Open dropdowns or studio popovers
+    if (closeVisibleDropdownsOrPopovers()) {
+      return true;
+    }
+
+    // 4. Active interactive lesson iframe (step back inside lesson first, then close lesson)
+    const lessonStage = $('lesson-stage');
+    if (isVisibleEl(lessonStage)) {
+      const iframe = $('lesson-iframe');
+      try {
+        if (
+          iframe &&
+          iframe.contentWindow &&
+          typeof iframe.contentWindow.__hbHandleBack === 'function' &&
+          iframe.contentWindow.__hbHandleBack()
+        ) {
+          return true;
+        }
+      } catch (_err) {
+        // Cross-origin fallback: close lesson stage directly
+      }
+      if (HB.projects && typeof HB.projects.closeLesson === 'function') {
+        HB.projects.closeLesson();
+      }
+      return true;
+    }
+
+    // 5. Zen / Fullscreen Focus mode (restore hidden HUD first, then exit Zen)
+    if (document.body && document.body.classList.contains('zen-hud-hidden')) {
+      const restoreBtn = $('zen-hud-restore');
+      if (restoreBtn) restoreBtn.click();
+      return true;
+    }
+    if (document.body && document.body.classList.contains('zen-mode')) {
+      if (HB.slides && typeof HB.slides.toggleZenMode === 'function') {
+        HB.slides.toggleZenMode(false);
+      }
+      return true;
+    }
+
+    // 6. Tablet overlay drawers (<= 1080px)
+    if (window.innerWidth <= 1080) {
+      const backdrop = $('drawer-backdrop');
+      if (isVisibleEl(backdrop)) {
+        backdrop.click();
+        return true;
+      }
+    }
+
+    // 7. Continuous Board view -> return to Focus view
+    if (HB.state && HB.state.viewMode === 'board') {
+      const focusBtn = $('btn-view-focus');
+      if (focusBtn) focusBtn.click();
+      return true;
+    }
+
+    // 8. Zoomed-in slide -> reset to Fit first
+    if (
+      HB.state &&
+      Array.isArray(HB.state.slides) &&
+      HB.state.slides.length > 0 &&
+      (HB.state.zoom || 1) > 1.05 &&
+      HB.canvas &&
+      typeof HB.canvas.fitToScreen === 'function'
+    ) {
+      HB.canvas.fitToScreen();
+      return true;
+    }
+
+    // 9. Slide > 0 -> step back to previous slide
+    if (
+      HB.state &&
+      Array.isArray(HB.state.slides) &&
+      HB.state.slides.length > 1 &&
+      HB.state.activeSlideIndex > 0 &&
+      HB.slides &&
+      typeof HB.slides.selectSlide === 'function'
+    ) {
+      HB.slides.selectSlide(HB.state.activeSlideIndex - 1);
+      return true;
+    }
+
+    return false;
+  }
+
+  function armBackGuard() {
+    if (!window.history || typeof window.history.pushState !== 'function') return;
+    try {
+      window.history.pushState({ hbGuard: true, ts: Date.now() }, '');
+      backGuardArmed = true;
+    } catch (_err) {
+      // Ignore history pushState errors under restricted protocols
+    }
+  }
+
+  function setupBackNavigation() {
+    if (!window.history || typeof window.history.replaceState !== 'function') return;
+    try {
+      if (!window.history.state || !window.history.state.hbGuard) {
+        window.history.replaceState({ hbRoot: true }, '');
+        armBackGuard();
+      } else {
+        backGuardArmed = true;
+      }
+    } catch (_err) {
+      return;
+    }
+
+    window.addEventListener('popstate', () => {
+      if (allowNativeExit) {
+        allowNativeExit = false;
+        return;
+      }
+
+      const handled = handleBackStep();
+      if (handled) {
+        lastRootBackAt = 0;
+        armBackGuard();
+        return;
+      }
+
+      const now = Date.now();
+      if (now - lastRootBackAt <= DOUBLE_BACK_EXIT_MS) {
+        allowNativeExit = true;
+        backGuardArmed = false;
+        window.history.back();
+        return;
+      }
+
+      lastRootBackAt = now;
+      armBackGuard();
+      if (HB.ui && HB.ui.toast) {
+        HB.ui.toast(t('nav.pressBackAgainToExit'), 'info');
+      }
+    });
+  }
+
   function init() {
     if (initialized) return;
     initialized = true;
 
     registerServiceWorker();
+    setupBackNavigation();
     updateInstallButtonVisibility();
     updateThemeColorMeta(HB.state.theme);
     renderUpdateUI();
@@ -487,6 +712,7 @@
     triggerNativeInstall: triggerNativeInstall,
     checkForUpdates: checkForUpdates,
     applyUpdate: applyUpdate,
+    handleBackStep: handleBackStep,
     hasUpdate: function () { return updateAvailable; }
   };
 })(window.HB);

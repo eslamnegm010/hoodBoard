@@ -1,7 +1,7 @@
 {
-  "version": "1.13.0",
-  "build": 13,
-  "updatedAt": "2026-12-19",
-  "notesAr": "إمكانية اختيار وتغيير لون السبورة الفارغة فوراً (أبيض، أسود، أخضر سبورة، ورق دافئ، أو أي لون مخصص)",
-  "notesEn": "Choose & live-switch blank board background colors (White, Black, Chalkboard Green, Cream, Sky, or Custom)"
+  "version": "1.14.0",
+  "build": 14,
+  "updatedAt": "2026-12-26",
+  "notesAr": "إصلاح اهتزاز الشريحة أثناء التكبير (Zoom) + دعم زر الرجوع خطوة بخطوة بدون الخروج من التطبيق",
+  "notesEn": "Fixed slide zoom shake & double-jump + Android step-by-step Back navigation without exiting the app"
 }
