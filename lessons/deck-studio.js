@@ -1955,6 +1955,7 @@
 
   /* Initialization */
   function init() {
+    document.documentElement.setAttribute('data-hb-deck', cfg.id);
     state.deckRoot = findDeckRoot();
     state.baseHtmlFont = parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16;
     state.baseRootFont = parseFloat(window.getComputedStyle(state.deckRoot).fontSize) || 16;

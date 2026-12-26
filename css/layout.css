@@ -398,6 +398,83 @@
   color: #0B0D11;
 }
 
+/* Prominent Install App Pill Button */
+.install-app-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: calc(32px * var(--ui-scale));
+  padding-inline: calc(11px * var(--ui-scale));
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(59, 130, 246, 0.55);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(212, 175, 55, 0.16));
+  color: var(--text-primary);
+  font-size: calc(11.5px * var(--ui-scale));
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, color 0.16s ease;
+}
+
+.install-app-pill .lucide {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-cobalt);
+  flex-shrink: 0;
+}
+
+.install-app-pill:hover {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.install-app-pill:hover .lucide {
+  color: #FFFFFF;
+}
+
+.home-install-wrap {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.home-install-banner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(212, 175, 55, 0.12));
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.15s ease, color 0.16s ease;
+}
+
+.home-install-banner .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-cobalt);
+  flex-shrink: 0;
+}
+
+.home-install-banner:hover {
+  background: var(--accent-cobalt);
+  border-color: var(--accent-cobalt);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.home-install-banner:hover .lucide {
+  color: #FFFFFF;
+}
+
 .dropdown-item {
   display: flex;
   align-items: center;
@@ -523,7 +600,11 @@
 
 #filmstrip-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -562,7 +643,11 @@
   flex-direction: column;
   gap: 5px;
   max-height: 185px;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .filmstrip-lesson-btn {
@@ -882,16 +967,23 @@ html[dir="ltr"] .filmstrip-lesson-arrow {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 28px;
+  justify-content: safe center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 24px 20px;
   z-index: 15;
 }
 
 #dropzone-card {
   width: 100%;
-  max-width: 540px;
-  padding: 40px 36px;
+  max-width: 560px;
+  margin: auto 0;
+  flex-shrink: 0;
+  padding: 34px 32px;
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -1128,7 +1220,11 @@ html[dir="ltr"] .filmstrip-lesson-arrow {
 
 #steps-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 10px;
   display: flex;
   flex-direction: column;

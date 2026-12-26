@@ -1,8 +1,8 @@
 (function (HB) {
   'use strict';
 
-  const APP_VERSION = '1.14.0';
-  const APP_BUILD = 14;
+  const APP_VERSION = '1.15.0';
+  const APP_BUILD = 15;
   const CHECK_THROTTLE_MS = 45000;
   const PERIODIC_CHECK_MS = 15 * 60 * 1000;
 
@@ -55,9 +55,11 @@
   }
 
   function updateInstallButtonVisibility() {
+    const standalone = isStandaloneMode();
     const btn = $('btn-install-app');
-    if (!btn) return;
-    btn.classList.toggle('hidden', isStandaloneMode());
+    if (btn) btn.classList.toggle('hidden', standalone);
+    const homeBtn = $('btn-install-app-empty');
+    if (homeBtn) homeBtn.classList.toggle('hidden', standalone);
   }
 
   function openInstallModal() {
@@ -625,6 +627,17 @@
     const installBtn = $('btn-install-app');
     if (installBtn) {
       installBtn.addEventListener('click', () => {
+        if (deferredPrompt) {
+          triggerNativeInstall();
+        } else {
+          openInstallModal();
+        }
+      });
+    }
+
+    const installHomeBtn = $('btn-install-app-empty');
+    if (installHomeBtn) {
+      installHomeBtn.addEventListener('click', () => {
         if (deferredPrompt) {
           triggerNativeInstall();
         } else {

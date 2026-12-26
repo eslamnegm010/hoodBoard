@@ -846,3 +846,50 @@ body.hbds-draw-on #hbds-draw-canvas {
     transition: none;
   }
 }
+
+/* Guaranteed smooth vertical scrolling across all 4 slide decks on tablets and short screens */
+html[data-hb-deck="shaddah"] body {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+html[data-hb-deck="shaddah"] #app {
+  width: min(100%, 560px) !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-y: visible !important;
+  padding-top: 60px !important;
+  padding-bottom: 72px !important;
+  box-sizing: border-box;
+}
+
+html[data-hb-deck="tanween"] .s.on {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  justify-content: safe center !important;
+  padding-top: 62px !important;
+  padding-bottom: 70px !important;
+  touch-action: pan-y;
+}
+
+html[data-hb-deck="sukoon"] .slide.active,
+html[data-hb-deck="hamzah-lam"] .slide.active .wrap {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+
+html[data-hb-deck="sukoon"] .slide.active {
+  padding-top: max(62px, calc(env(safe-area-inset-top, 0px) + 56px)) !important;
+  padding-bottom: 72px !important;
+}
+
+html[data-hb-deck="hamzah-lam"] .slide.active .wrap {
+  padding-top: 56px !important;
+  padding-bottom: 66px !important;
+  box-sizing: border-box;
+}
